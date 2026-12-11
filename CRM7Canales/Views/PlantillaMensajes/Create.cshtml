@@ -1,0 +1,103 @@
+﻿@model CRM7Canales.Models.PlantillaMensaje
+
+@{
+    ViewData["Title"] = "Nueva plantilla";
+}
+
+<div class="container mt-4">
+
+    <h1><i class="bi bi-file-earmark-text"></i> Nueva plantilla</h1>
+
+    <p class="text-muted">
+        Crea un mensaje que podrás reutilizar en tus campañas.
+    </p>
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <form asp-action="Create" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"></div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Nombre"
+                           class="form-label">
+                        Nombre
+                    </label>
+
+                    <input asp-for="Nombre"
+                           class="form-control"
+                           placeholder="Ejemplo: Promoción para clientes" />
+
+                    <span asp-validation-for="Nombre"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Canal"
+                           class="form-label">
+                        Canal
+                    </label>
+
+                    <select asp-for="Canal"
+                            class="form-select">
+
+                        <option value="WhatsApp">
+                            WhatsApp
+                        </option>
+
+                        <option value="Email">
+                            Email
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Contenido"
+                           class="form-label">
+                        Contenido
+                    </label>
+
+                    <textarea asp-for="Contenido"
+                              class="form-control"
+                              rows="6"
+                              placeholder="Hola {{Nombre}}, tenemos una promoción especial para ti."></textarea>
+
+                    <span asp-validation-for="Contenido"
+                          class="text-danger"></span>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    <i class="bi bi-check2-circle"></i> Guardar plantilla
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

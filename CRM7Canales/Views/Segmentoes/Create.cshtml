@@ -1,0 +1,79 @@
+﻿@model CRM7Canales.Models.Segmento
+
+@{
+    ViewData["Title"] = "Nuevo segmento";
+}
+
+<div class="container mt-4">
+
+    <h1><i class="bi bi-tags"></i> Nuevo segmento</h1>
+
+    <p class="text-muted">
+        Crea un grupo para organizar tus contactos.
+    </p>
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <form asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"></div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Nombre"
+                           class="form-label">
+                        Nombre del segmento
+                    </label>
+
+                    <input asp-for="Nombre"
+                           class="form-control"
+                           placeholder="Ejemplo: Clientes VIP" />
+
+                    <span asp-validation-for="Nombre"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Descripcion"
+                           class="form-label">
+                        Descripción
+                    </label>
+
+                    <textarea asp-for="Descripcion"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Descripción del grupo de contactos"></textarea>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    <i class="bi bi-check2-circle"></i> Guardar segmento
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,173 @@
+﻿@model CRM7Canales.Models.Contacto
+
+@{
+    ViewData["Title"] = "Nuevo contacto";
+}
+
+<div class="container mt-4">
+
+    <h1><i class="bi bi-person-plus"></i> Nuevo contacto</h1>
+
+    <p class="text-muted">
+        Registra un nuevo contacto en el CRM.
+    </p>
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <form asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"></div>
+
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="Nombre"
+                               class="form-label">
+                            Nombre *
+                        </label>
+
+                        <input asp-for="Nombre"
+                               class="form-control"
+                               placeholder="Juan" />
+
+                        <span asp-validation-for="Nombre"
+                              class="text-danger"></span>
+
+                    </div>
+
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="Apellido"
+                               class="form-label">
+                            Apellido
+                        </label>
+
+                        <input asp-for="Apellido"
+                               class="form-control"
+                               placeholder="Pérez" />
+
+                    </div>
+
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="Telefono"
+                               class="form-label">
+                            Teléfono
+                        </label>
+
+                        <input asp-for="Telefono"
+                               class="form-control"
+                               placeholder="987654321" />
+
+                    </div>
+
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="Email"
+                               class="form-label">
+                            Email
+                        </label>
+
+                        <input asp-for="Email"
+                               class="form-control"
+                               placeholder="juan@gmail.com" />
+
+                    </div>
+
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="Empresa"
+                               class="form-label">
+                            Empresa
+                        </label>
+
+                        <input asp-for="Empresa"
+                               class="form-control"
+                               placeholder="Empresa SAC" />
+
+                    </div>
+
+
+                    <div class="col-md-6 mb-3">
+
+                        <label asp-for="Segmento"
+                               class="form-label">
+                            Segmento
+                        </label>
+
+                        <select asp-for="Segmento"
+                                class="form-select">
+
+                            <option value="">
+                                Sin segmento
+                            </option>
+
+                            <option value="Prospecto">
+                                Prospecto
+                            </option>
+
+                            <option value="Cliente">
+                                Cliente
+                            </option>
+
+                            <option value="Interesado">
+                                Interesado
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-check mb-4">
+
+                    <input asp-for="AceptaComunicaciones"
+                           class="form-check-input" />
+
+                    <label asp-for="AceptaComunicaciones"
+                           class="form-check-label">
+
+                        El contacto acepta recibir comunicaciones
+
+                    </label>
+
+                </div>
+
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    <i class="bi bi-check2-circle"></i> Guardar contacto
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

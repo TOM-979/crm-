@@ -1,0 +1,107 @@
+﻿@model IEnumerable<CRM7Canales.Models.Automatizacion>
+
+@{
+    ViewData["Title"] = "Automatizaciones";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1><i class="bi bi-diagram-3"></i> Automatizaciones</h1>
+            <p class="text-muted">
+                Gestiona las reglas automáticas del CRM.
+            </p>
+        </div>
+
+        <a asp-action="Create" class="btn btn-primary">
+            + Nueva automatización
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Disparador</th>
+                        <th>Acción</th>
+                        <th>Canal</th>
+                        <th>Estado</th>
+                        <th>Fecha</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@item.Nombre</strong>
+                            </td>
+
+                            <td>@item.Disparador</td>
+
+                            <td>@item.Accion</td>
+
+                            <td>@item.Canal</td>
+
+                            <td>
+                                @if (item.Activa)
+                                {
+                                    <span class="badge bg-success">
+                                        Activa
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        Inactiva
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                @item.FechaCreacion.ToString("dd/MM/yyyy")
+                            </td>
+
+                            <td>
+
+                                <form asp-action="CambiarEstado"
+                                      asp-route-id="@item.Id"
+                                      method="post"
+                                      class="d-inline">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-primary">
+                                        @(item.Activa ? "Desactivar" : "Activar")
+                                    </button>
+
+                                </form>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-danger"
+                                   onclick="return confirm('¿Eliminar esta automatización?');">
+                                    Eliminar
+                                </a>
+
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>

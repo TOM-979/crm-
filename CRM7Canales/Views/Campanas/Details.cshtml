@@ -1,0 +1,273 @@
+﻿@model CRM7Canales.Models.Campana
+
+@{
+    ViewData["Title"] = "Detalle de campaña";
+}
+
+<div class="container-fluid">
+
+    <div class="dashboard-header">
+        <div class="dashboard-title">
+            Detalle de campaña
+        </div>
+
+        <div class="dashboard-subtitle">
+            Información completa de la campaña.
+        </div>
+    </div>
+
+    <div class="row">
+
+        <div class="col-xl-8">
+
+            <div class="dashboard-panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <div class="panel-title">
+                            @Model.Nombre
+                        </div>
+
+                        <div class="panel-subtitle">
+                            Campaña #@Model.Id
+                        </div>
+                    </div>
+
+                    <div>
+                        @switch (Model.Estado)
+                        {
+                            case "Borrador":
+                                <span class="badge bg-secondary">Borrador</span>
+                                break;
+
+                            case "Programada":
+                                <span class="badge bg-info text-dark">Programada</span>
+                                break;
+
+                            case "Preparada":
+                                <span class="badge bg-warning text-dark">Preparada</span>
+                                break;
+
+                            case "Enviada":
+                                <span class="badge bg-success">Enviada</span>
+                                break;
+
+                            case "Cancelada":
+                                <span class="badge bg-danger">Cancelada</span>
+                                break;
+
+                            default:
+                                <span class="badge bg-secondary">@Model.Estado</span>
+                                break;
+                        }
+                    </div>
+
+                </div>
+
+                <div class="panel-body">
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Canal</small>
+                            <div class="fw-semibold mt-1">
+                                @Model.Canal
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Segmento</small>
+                            <div class="fw-semibold mt-1">
+                                @(string.IsNullOrWhiteSpace(Model.Segmento)
+                                                                ? "Todos"
+                                                                : Model.Segmento)
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Plantilla</small>
+                            <div class="fw-semibold mt-1">
+                                @(Model.PlantillaMensaje?.Nombre ?? "Sin plantilla")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Fecha de creación</small>
+                            <div class="fw-semibold mt-1">
+                                @Model.FechaCreacion.ToString("dd/MM/yyyy HH:mm")
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Fecha programada</small>
+                            <div class="fw-semibold mt-1">
+                                @if (Model.FechaProgramada.HasValue)
+                                {
+                                    @Model.FechaProgramada.Value.ToString("dd/MM/yyyy HH:mm")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No programada</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Fecha de procesamiento</small>
+                            <div class="fw-semibold mt-1">
+                                @if (Model.FechaEnvio.HasValue)
+                                {
+                                    @Model.FechaEnvio.Value.ToString("dd/MM/yyyy HH:mm")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Pendiente</span>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- MENSAJE -->
+                        <div class="col-12">
+                            <hr />
+
+                            <small class="text-muted">Mensaje</small>
+
+                            <div class="mt-2 p-3 bg-light rounded">
+                                @Model.Mensaje
+                            </div>
+                        </div>
+
+                        <!-- ARCHIVO ADJUNTO -->
+                        <div class="col-12">
+                            <hr />
+
+                            <small class="text-muted">Archivo adjunto</small>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.ArchivoRuta))
+                            {
+                                <div class="mt-2 p-3 bg-light rounded d-flex align-items-center justify-content-between flex-wrap gap-3">
+
+                                    <div class="d-flex align-items-center">
+                                        <i class="bi bi-file-earmark-text fs-2 text-primary me-3"></i>
+
+                                        <div>
+                                            <div class="fw-semibold">
+                                                @Model.ArchivoNombre
+                                            </div>
+
+                                            <small class="text-muted">
+                                                Documento adjunto de la campaña
+                                            </small>
+                                        </div>
+                                    </div>
+
+                                    <a href="@Url.Content(Model.ArchivoRuta)"
+                                       target="_blank"
+                                       class="btn btn-primary btn-sm"
+                                       download="@Model.ArchivoNombre">
+
+                                        <i class="bi bi-download me-1"></i>
+                                        Descargar archivo
+                                    </a>
+
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="mt-2 p-3 bg-light rounded">
+                                    <span class="text-muted">
+                                        Esta campaña no tiene archivos adjuntos.
+                                    </span>
+                                </div>
+                            }
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ACCIONES -->
+        <div class="col-xl-4 mt-4 mt-xl-0">
+
+            <div class="dashboard-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Acciones</div>
+
+                        <div class="panel-subtitle">
+                            Gestión de la campaña.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-body">
+
+                    @if (Model.Estado != "Enviada")
+                    {
+                        <a asp-action="Edit"
+                           asp-route-id="@Model.Id"
+                           class="btn btn-primary w-100 mb-2">
+
+                            <i class="bi bi-pencil me-1"></i>
+                            Editar campaña
+
+                        </a>
+                    }
+
+                    @if (Model.Estado == "Borrador")
+                    {
+                        <form asp-action="Ejecutar"
+                              asp-route-id="@Model.Id"
+                              method="post"
+                              class="mb-2">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="bi bi-play me-1"></i>
+                                Preparar campaña
+                            </button>
+
+                        </form>
+                    }
+
+                    @if (Model.Estado == "Programada")
+                    {
+                        <form asp-action="Cancelar"
+                              asp-route-id="@Model.Id"
+                              method="post"
+                              class="mb-2">
+
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit" class="btn btn-danger w-100">
+                                <i class="bi bi-x-lg me-1"></i>
+                                Cancelar campaña
+                            </button>
+
+                        </form>
+                    }
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary w-100">
+
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Volver a campañas
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

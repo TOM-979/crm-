@@ -1,0 +1,108 @@
+﻿@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="auth-page">
+    <div class="auth-container">
+
+        <section class="auth-brand-panel">
+            <div class="auth-brand">
+                <div class="auth-logo">7C</div>
+                <div>
+                    <h1>CRM7Canales</h1>
+                    <span>Gestión comercial inteligente</span>
+                </div>
+            </div>
+
+            <div class="auth-brand-content">
+                <span class="auth-overline">PLATAFORMA DE GESTIÓN</span>
+                <h2>Gestiona tus relaciones comerciales desde un solo lugar.</h2>
+                <p>
+                    Centraliza tus contactos, administra campañas y
+                    organiza tus procesos comerciales con mayor eficiencia.
+                </p>
+            </div>
+
+            <div class="auth-brand-footer">
+                7CANALES MARKETING DIGITAL S.R.L.
+            </div>
+        </section>
+
+        <section class="auth-form-panel">
+            <div class="auth-form-wrapper">
+
+                <div class="auth-mobile-brand">
+                    <div class="auth-logo">7C</div>
+                    <span>CRM7Canales</span>
+                </div>
+
+                <div class="auth-heading">
+                    <span>BIENVENIDO</span>
+                    <h2>Iniciar sesión</h2>
+                    <p>Ingresa tus credenciales para continuar.</p>
+                </div>
+
+                <form asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="alert alert-danger auth-validation">
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="email">Correo electrónico</label>
+                        <div class="auth-input-wrapper">
+                            <i class="bi bi-envelope"></i>
+                            <input type="email"
+                                   id="email"
+                                   name="email"
+                                   placeholder="nombre@empresa.com"
+                                   autocomplete="username"
+                                   required />
+                        </div>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="password">Contraseña</label>
+                        <div class="auth-input-wrapper">
+                            <i class="bi bi-lock"></i>
+                            <input type="password"
+                                   id="password"
+                                   name="password"
+                                   placeholder="Ingresa tu contraseña"
+                                   autocomplete="current-password"
+                                   required />
+                        </div>
+                    </div>
+
+                    <div class="auth-options">
+                        <label class="auth-remember">
+                            <input type="checkbox"
+                                   name="recordar"
+                                   value="true"
+                                   id="recordar" />
+                            <span>Recordarme</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="auth-submit">
+                        Ingresar al sistema
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+
+                </form>
+
+                <div class="auth-security">
+                    <i class="bi bi-shield-lock"></i>
+                    Acceso protegido para usuarios autorizados
+                </div>
+
+            </div>
+
+            <div class="auth-copyright">
+                © @DateTime.Now.Year 7CANALES MARKETING DIGITAL S.R.L.
+            </div>
+        </section>
+
+    </div>
+</div>

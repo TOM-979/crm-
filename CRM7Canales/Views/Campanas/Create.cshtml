@@ -1,0 +1,333 @@
+﻿@model CRM7Canales.Models.Campana
+
+@{
+    ViewData["Title"] = "Nueva campaña";
+}
+
+<div class="container-fluid">
+
+    <div class="dashboard-header">
+
+        <div class="dashboard-title">
+            Nueva campaña
+        </div>
+
+        <div class="dashboard-subtitle">
+            Configura una campaña de comunicación.
+        </div>
+
+    </div>
+
+    <div class="row">
+
+        <div class="col-xl-8">
+
+            <div class="dashboard-panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <div class="panel-title">
+                            Información de la campaña
+                        </div>
+
+                        <div class="panel-subtitle">
+                            Define el canal, contenido y programación.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="panel-body">
+
+                    <form asp-action="Create"
+                          method="post"
+                          enctype="multipart/form-data">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label asp-for="Nombre"
+                                   class="form-label">
+                                Nombre de la campaña
+                            </label>
+
+                            <input asp-for="Nombre"
+                                   class="form-control"
+                                   placeholder="Ejemplo: Promoción de septiembre" />
+
+                            <span asp-validation-for="Nombre"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Canal"
+                                       class="form-label">
+                                    Canal
+                                </label>
+
+                                <select asp-for="Canal"
+                                        class="form-select">
+
+                                    <option value="WhatsApp">
+                                        WhatsApp
+                                    </option>
+
+                                    <option value="Email">
+                                        Email
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Segmento"
+                                       class="form-label">
+                                    Segmento
+                                </label>
+
+                                <select asp-for="Segmento"
+                                        class="form-select">
+
+                                    <option value="">
+                                        Todos los contactos autorizados
+                                    </option>
+
+                                    @if (ViewBag.Segmentos != null)
+                                    {
+                                        foreach (var segmento in ViewBag.Segmentos)
+                                        {
+                                            <option value="@segmento.Nombre">
+                                                @segmento.Nombre
+                                            </option>
+                                        }
+                                    }
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="mt-3 mb-3">
+
+                            <label asp-for="PlantillaMensajeId"
+                                   class="form-label">
+                                Plantilla
+                            </label>
+
+                            <select asp-for="PlantillaMensajeId"
+                                    class="form-select">
+
+                                <option value="">
+                                    Sin plantilla
+                                </option>
+
+                                @if (ViewBag.Plantillas != null)
+                                {
+                                    foreach (var plantilla in ViewBag.Plantillas)
+                                    {
+                                        <option value="@plantilla.Id">
+                                            @plantilla.Nombre
+                                            -
+                                            @plantilla.Canal
+                                        </option>
+                                    }
+                                }
+
+                            </select>
+
+                            <small class="text-muted">
+                                Si seleccionas una plantilla, su contenido será utilizado automáticamente.
+                            </small>
+
+                        </div>
+
+
+                        <div class="mb-3">
+
+                            <label asp-for="Mensaje"
+                                   class="form-label">
+                                Mensaje
+                            </label>
+
+                            <textarea asp-for="Mensaje"
+                                      class="form-control"
+                                      rows="7"
+                                      placeholder="Escribe el mensaje de la campaña..."></textarea>
+
+                            <div class="form-text">
+                                Puedes utilizar:
+                                <strong>{{Nombre}}</strong>
+                                y
+                                <strong>{{Apellido}}</strong>
+                                para personalizar el mensaje.
+                            </div>
+
+                            <span asp-validation-for="Mensaje"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+
+                        <div class="mb-4">
+                            <label for="ArchivosAdjuntos" class="form-label">
+                                Archivos adjuntos (opcional)
+                            </label>
+
+                            <input type="file"
+                                   id="ArchivosAdjuntos"
+                                   name="archivos"
+                                   class="form-control"
+                                   multiple
+                                   accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.mp4,.3gp,.aac,.amr,.mp3,.ogg" />
+
+                            <div class="form-text">
+                                Puedes seleccionar varios documentos, imágenes, videos o audios.
+                                Máximo 10 archivos. El tamaño y formato final también dependen
+                                de los límites admitidos por WhatsApp.
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+
+                            <label asp-for="FechaProgramada"
+                                   class="form-label">
+                                Fecha y hora de programación
+                            </label>
+
+                            <input asp-for="FechaProgramada"
+                                   type="datetime-local"
+                                   class="form-control" />
+
+                            <div class="form-text">
+                                Si no seleccionas una fecha, la campaña quedará como borrador.
+                            </div>
+
+                            <span asp-validation-for="FechaProgramada"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+
+                        <div class="d-flex justify-content-between">
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+
+                                <i class="bi bi-arrow-left me-1"></i>
+
+                                Cancelar
+
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                <i class="bi bi-check-lg me-1"></i>
+
+                                Guardar campaña
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-4 mt-4 mt-xl-0">
+
+            <div class="dashboard-panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <div class="panel-title">
+                            Información
+                        </div>
+
+                        <div class="panel-subtitle">
+                            Funcionamiento de la campaña.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="panel-body">
+
+                    <div class="mb-4">
+
+                        <strong>
+                            Borrador
+                        </strong>
+
+                        <p class="text-muted small mb-0">
+                            La campaña se guarda sin preparar mensajes.
+                        </p>
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <strong>
+                            Programada
+                        </strong>
+
+                        <p class="text-muted small mb-0">
+                            El sistema procesará automáticamente la campaña cuando llegue la fecha programada.
+                        </p>
+
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Personalización
+                        </strong>
+
+                        <p class="text-muted small mb-0">
+                            Utiliza variables como {{Nombre}} para personalizar los mensajes.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

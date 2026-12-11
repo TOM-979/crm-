@@ -1,0 +1,154 @@
+﻿@model CRM7Canales.Controllers.UsuarioEditViewModel
+
+@{
+    ViewData["Title"] = "Editar usuario";
+}
+
+<div class="container-fluid">
+
+    <div class="dashboard-header">
+
+        <div class="dashboard-title">
+            Editar usuario
+        </div>
+
+        <div class="dashboard-subtitle">
+            Modificar permisos y estado de la cuenta.
+        </div>
+
+    </div>
+
+
+    <div class="row">
+
+        <div class="col-xl-7">
+
+            <div class="dashboard-panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <div class="panel-title">
+                            Información del usuario
+                        </div>
+
+                        <div class="panel-subtitle">
+                            Configuración de acceso
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="panel-body">
+
+                    <form asp-action="Edit"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               asp-for="Id" />
+
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger">
+                        </div>
+
+
+                        <!-- EMAIL -->
+
+                        <div class="mb-3">
+
+                            <label asp-for="Email"
+                                   class="form-label">
+
+                                Correo electrónico
+
+                            </label>
+
+                            <input asp-for="Email"
+                                   type="email"
+                                   class="form-control" />
+
+                            <span asp-validation-for="Email"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+
+                        <!-- ROL -->
+
+                        <div class="mb-3">
+
+                            <label asp-for="Rol"
+                                   class="form-label">
+
+                                Rol
+
+                            </label>
+
+                            <select asp-for="Rol"
+                                    class="form-select">
+
+                                <option value="Vendedor">
+                                    Vendedor
+                                </option>
+
+                                <option value="Administrador">
+                                    Administrador
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- ESTADO -->
+
+                        <div class="form-check mb-4">
+
+                            <input asp-for="Activo"
+                                   class="form-check-input" />
+
+                            <label asp-for="Activo"
+                                   class="form-check-label">
+
+                                Usuario activo
+
+                            </label>
+
+                        </div>
+
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-check-lg me-1"></i>
+
+                            Guardar cambios
+
+                        </button>
+
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            Cancelar
+
+                        </a>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

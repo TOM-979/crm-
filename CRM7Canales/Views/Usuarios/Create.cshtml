@@ -1,0 +1,198 @@
+﻿@{
+    ViewData["Title"] = "Nuevo usuario";
+}
+
+<div class="container-fluid">
+
+    <div class="dashboard-header">
+
+        <div class="dashboard-title">
+            Nuevo usuario
+        </div>
+
+        <div class="dashboard-subtitle">
+            Crear una nueva cuenta de acceso al sistema.
+        </div>
+
+    </div>
+
+
+    <div class="row">
+
+        <div class="col-xl-7">
+
+            <div class="dashboard-panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <div class="panel-title">
+                            Información de acceso
+                        </div>
+
+                        <div class="panel-subtitle">
+                            Datos de la cuenta
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="panel-body">
+
+                    <form asp-action="Create"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger">
+                        </div>
+
+
+                        <!-- EMAIL -->
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Correo electrónico
+                            </label>
+
+                            <input type="email"
+                                   name="email"
+                                   class="form-control"
+                                   placeholder="usuario@7canales.com"
+                                   required />
+
+                        </div>
+
+
+                        <!-- PASSWORD -->
+
+                        <div class="mb-3">
+
+                            <label class="form-label">
+                                Contraseña
+                            </label>
+
+                            <input type="password"
+                                   name="password"
+                                   class="form-control"
+                                   placeholder="Mínimo 6 caracteres"
+                                   required />
+
+                        </div>
+
+
+                        <!-- ROL -->
+
+                        <div class="mb-4">
+
+                            <label class="form-label">
+                                Rol
+                            </label>
+
+                            <select name="rol"
+                                    class="form-select">
+
+                                <option value="Vendedor">
+                                    Vendedor
+                                </option>
+
+                                <option value="Administrador">
+                                    Administrador
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-person-plus me-1"></i>
+
+                            Crear usuario
+
+                        </button>
+
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            Cancelar
+
+                        </a>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-5 mt-4 mt-xl-0">
+
+            <div class="dashboard-panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <div class="panel-title">
+                            Roles disponibles
+                        </div>
+
+                        <div class="panel-subtitle">
+                            Permisos del sistema
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="panel-body">
+
+                    <div class="border rounded p-3 mb-3">
+
+                        <div class="fw-semibold">
+                            Administrador
+                        </div>
+
+                        <small class="text-muted">
+                            Administración completa del CRM,
+                            usuarios y configuración.
+                        </small>
+
+                    </div>
+
+
+                    <div class="border rounded p-3">
+
+                        <div class="fw-semibold">
+                            Vendedor
+                        </div>
+
+                        <small class="text-muted">
+                            Gestión operativa de contactos,
+                            campañas y comunicaciones.
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

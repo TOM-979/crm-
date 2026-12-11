@@ -1,0 +1,160 @@
+﻿@{
+    ViewData["Title"] = "Reportes";
+}
+
+<div class="container-fluid mt-4">
+
+    <div class="mb-4">
+        <h1><i class="bi bi-bar-chart-line"></i> Reportes</h1>
+        <p class="text-muted">
+            Resumen general de actividad del CRM.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">CONTACTOS</h6>
+                    <h2>@ViewBag.TotalContactos</h2>
+                    <p class="mb-0">
+                        @ViewBag.ContactosActivos activos
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">AUTORIZADOS</h6>
+                    <h2>@ViewBag.ContactosAutorizados</h2>
+                    <p class="mb-0">
+                        Contactos con consentimiento
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">CAMPAÑAS</h6>
+                    <h2>@ViewBag.TotalCampanas</h2>
+                    <p class="mb-0">
+                        @ViewBag.CampanasPreparadas preparadas
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">PLANTILLAS</h6>
+                    <h2>@ViewBag.TotalPlantillas</h2>
+                    <p class="mb-0">
+                        Mensajes reutilizables
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-4 mt-1">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">MENSAJES</h6>
+                    <h2>@ViewBag.TotalMensajes</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">ENVIADOS</h6>
+                    <h2 class="text-success">
+                        @ViewBag.MensajesEnviados
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">PENDIENTES</h6>
+                    <h2 class="text-warning">
+                        @ViewBag.MensajesPendientes
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">ERRORES</h6>
+                    <h2 class="text-danger">
+                        @ViewBag.MensajesError
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-4 mt-1">
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+
+                    <h4><i class="bi bi-diagram-3"></i> Automatizaciones</h4>
+
+                    <h2>
+                        @ViewBag.TotalAutomatizaciones
+                    </h2>
+
+                    <p>
+                        @ViewBag.AutomatizacionesActivas automatizaciones activas
+                    </p>
+
+                    <a asp-controller="Automatizaciones"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Gestionar automatizaciones
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+
+                    <h4><i class="bi bi-chat-left-text"></i> Mensajes</h4>
+
+                    <p>
+                        Revisa el historial y estado de los mensajes.
+                    </p>
+
+                    <a asp-controller="MensajeEnviados"
+                       asp-action="Index"
+                       class="btn btn-success">
+                        Ver mensajes
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>

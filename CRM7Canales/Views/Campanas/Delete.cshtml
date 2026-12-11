@@ -1,0 +1,119 @@
+﻿@model CRM7Canales.Models.Campana
+
+@{
+    ViewData["Title"] = "Eliminar campaña";
+}
+
+<div class="container-fluid">
+
+    <div class="dashboard-header">
+
+        <div class="dashboard-title">
+            Eliminar campaña
+        </div>
+
+        <div class="dashboard-subtitle">
+            Confirmación de eliminación.
+        </div>
+
+    </div>
+
+    <div class="row">
+
+        <div class="col-xl-7">
+
+            <div class="dashboard-panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <div class="panel-title">
+                            Confirmar eliminación
+                        </div>
+
+                        <div class="panel-subtitle">
+                            Esta acción no se puede deshacer.
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="panel-body">
+
+                    <div class="alert alert-warning">
+
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+
+                        ¿Está seguro de que desea eliminar esta campaña?
+
+                    </div>
+
+                    <dl class="row">
+
+                        <dt class="col-sm-4">
+                            Nombre
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            @Model.Nombre
+                        </dd>
+
+                        <dt class="col-sm-4">
+                            Canal
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            @Model.Canal
+                        </dd>
+
+                        <dt class="col-sm-4">
+                            Estado
+                        </dt>
+
+                        <dd class="col-sm-8">
+                            @Model.Estado
+                        </dd>
+
+                    </dl>
+
+                    <form asp-action="Delete"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               asp-for="Id" />
+
+                        <div class="d-flex gap-2">
+
+                            <a asp-action="Index"
+                               class="btn btn-outline-secondary">
+
+                                Cancelar
+
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-danger">
+
+                                <i class="bi bi-trash me-1"></i>
+
+                                Eliminar campaña
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

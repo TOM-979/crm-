@@ -1,0 +1,119 @@
+﻿@model CRM7Canales.Models.Contacto
+
+@{
+    ViewData["Title"] = "Details";
+
+    var cotizaciones = ViewBag.Cotizaciones as List<CRM7Canales.Models.CotizacionRecibida>
+        ?? new List<CRM7Canales.Models.CotizacionRecibida>();
+}
+
+<h1>Details</h1>
+
+<div>
+    <h4>Contacto</h4>
+    <hr />
+    <dl class="row">
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Nombre)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Nombre)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Apellido)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Apellido)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Telefono)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Telefono)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Email)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Email)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Empresa)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Empresa)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Segmento)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Segmento)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.Estado)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.Estado)
+        </dd>
+        <dt class = "col-sm-2">
+            Tipo
+        </dt>
+        <dd class = "col-sm-10">
+            @(string.IsNullOrWhiteSpace(Model.Tipo) ? "—" : Model.Tipo)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.AceptaComunicaciones)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.AceptaComunicaciones)
+        </dd>
+        <dt class = "col-sm-2">
+            @Html.DisplayNameFor(model => model.FechaRegistro)
+        </dt>
+        <dd class = "col-sm-10">
+            @Html.DisplayFor(model => model.FechaRegistro)
+        </dd>
+    </dl>
+</div>
+<div class="mb-4">
+    <h4>Cotizaciones web</h4>
+    <hr />
+    @if (cotizaciones.Any())
+    {
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Enviada por</th>
+                        <th>Proyecto</th>
+                        <th class="text-end">Total (USD)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var q in cotizaciones)
+                    {
+                        <tr>
+                            <td>@DateTime.SpecifyKind(q.Fecha, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-break">
+                                @q.Nombre
+                                <div class="small text-muted">@q.Email</div>
+                                <div class="small text-muted">@q.Telefono</div>
+                            </td>
+                            <td>@q.Proyecto</td>
+                            <td class="text-end" style="font-variant-numeric: tabular-nums;">@q.TotalUsd.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p>Sin cotizaciones web.</p>
+    }
+</div>
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
+    <a asp-action="Index">Back to List</a>
+</div>

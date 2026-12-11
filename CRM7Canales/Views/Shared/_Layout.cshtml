@@ -1,0 +1,678 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101828" />
+
+    <title>@ViewData["Title"] - CRM7Canales</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/CRM7Canales.styles.css" asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+    <style>
+        :root {
+            --crm-sidebar: #101828;
+            --crm-sidebar-hover: #202e43;
+            --crm-primary: #3478f6;
+            --crm-primary-light: #eaf1ff;
+            --crm-background: #f4f7fb;
+            --crm-surface: #ffffff;
+            --crm-text: #182230;
+            --crm-muted: #778397;
+            --crm-border: #e6ebf2;
+            --crm-sidebar-width: 258px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            min-height: 100%;
+            margin: 0;
+        }
+
+        body {
+            background: var(--crm-background);
+            color: var(--crm-text);
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            font-size: 14px;
+        }
+
+        .crm-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .crm-sidebar {
+            width: var(--crm-sidebar-width);
+            flex: 0 0 var(--crm-sidebar-width);
+            background: var(--crm-sidebar);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: width .25s ease, flex-basis .25s ease, transform .25s ease;
+            z-index: 1050;
+        }
+
+        .sidebar-brand {
+            min-height: 91px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 20px 22px;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+        }
+
+        .brand-logo {
+            width: 43px;
+            height: 43px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            color: white;
+            font-weight: 800;
+            font-size: 15px;
+            background: linear-gradient(145deg, #448bff, #2459df);
+            box-shadow: 0 5px 16px rgba(38,102,242,.28);
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 750;
+            letter-spacing: -.3px;
+            white-space: nowrap;
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            color: #9aaac0;
+            margin-top: 4px;
+            white-space: nowrap;
+        }
+
+        .sidebar-navigation {
+            flex: 1;
+            padding: 21px 13px;
+        }
+
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+
+        .sidebar-section-title {
+            padding: 0 12px;
+            margin: 0 0 11px;
+            color: #7e90aa;
+            font-size: 10px;
+            font-weight: 750;
+            letter-spacing: 1.4px;
+        }
+
+        .sidebar-link {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-height: 44px;
+            padding: 11px 13px;
+            margin-bottom: 4px;
+            border-radius: 9px;
+            color: #c3cede;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 550;
+            transition: background .18s ease, color .18s ease;
+        }
+
+            .sidebar-link i {
+                width: 20px;
+                flex-shrink: 0;
+                text-align: center;
+                font-size: 17px;
+            }
+
+            .sidebar-link:hover {
+                color: #fff;
+                background: var(--crm-sidebar-hover);
+            }
+
+            .sidebar-link.active {
+                color: #fff;
+                background: linear-gradient(100deg, #2868e8, #3478f6);
+                box-shadow: 0 4px 12px rgba(30,94,220,.2);
+            }
+
+                .sidebar-link.active i {
+                    color: #fff;
+                }
+
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            padding: 17px 15px;
+            border-top: 1px solid rgba(255,255,255,.09);
+        }
+
+        .user-avatar, .topbar-user-avatar {
+            width: 39px;
+            height: 39px;
+            flex: 0 0 39px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: #2868e8;
+            background: #eaf1ff;
+            font-size: 14px;
+            font-weight: 750;
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name {
+            color: #fff;
+            font-size: 12px;
+            font-weight: 650;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-role {
+            color: #96a7be;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .sidebar-user form {
+            margin: 0;
+        }
+
+        .logout-button {
+            border: 0;
+            border-radius: 8px;
+            padding: 8px;
+            color: #9aacc2;
+            background: transparent;
+            font-size: 17px;
+        }
+
+            .logout-button:hover {
+                color: #fff;
+                background: rgba(255,255,255,.1);
+            }
+
+        /* MAIN */
+        .crm-main {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .crm-topbar {
+            min-height: 88px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 17px 30px;
+            background: var(--crm-surface);
+            border-bottom: 1px solid var(--crm-border);
+        }
+
+        .topbar-heading {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .topbar-title {
+            font-size: 21px;
+            line-height: 1.3;
+            font-weight: 750;
+            letter-spacing: -.5px;
+            color: #152238;
+        }
+
+        .topbar-date {
+            color: var(--crm-muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .topbar-user-name {
+            font-size: 12px;
+            font-weight: 700;
+            max-width: 230px;
+            overflow-wrap: anywhere;
+        }
+
+        .topbar-user-role {
+            font-size: 11px;
+            color: var(--crm-muted);
+            margin-top: 4px;
+        }
+
+        .sidebar-toggle {
+            width: 37px;
+            height: 37px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--crm-border);
+            border-radius: 9px;
+            background: #fff;
+            color: #526176;
+            font-size: 18px;
+        }
+
+            .sidebar-toggle:hover {
+                background: #f6f8fc;
+                color: var(--crm-primary);
+            }
+
+        .crm-content {
+            flex: 1;
+            min-width: 0;
+            padding: 27px 30px;
+        }
+
+        .crm-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 17px 30px;
+            background: #fff;
+            border-top: 1px solid var(--crm-border);
+            color: #8995a7;
+            font-size: 11px;
+        }
+
+        /* COLLAPSED SIDEBAR */
+        .crm-wrapper.sidebar-collapsed .crm-sidebar {
+            width: 78px;
+            flex-basis: 78px;
+        }
+
+        .crm-wrapper.sidebar-collapsed .sidebar-brand {
+            justify-content: center;
+            padding: 18px 10px;
+        }
+
+        .crm-wrapper.sidebar-collapsed .brand-title,
+        .crm-wrapper.sidebar-collapsed .brand-subtitle,
+        .crm-wrapper.sidebar-collapsed .sidebar-section-title,
+        .crm-wrapper.sidebar-collapsed .sidebar-link span,
+        .crm-wrapper.sidebar-collapsed .user-info,
+        .crm-wrapper.sidebar-collapsed .logout-button {
+            display: none;
+        }
+
+        .crm-wrapper.sidebar-collapsed .sidebar-navigation {
+            padding-right: 10px;
+            padding-left: 10px;
+        }
+
+        .crm-wrapper.sidebar-collapsed .sidebar-link {
+            justify-content: center;
+            padding: 12px 8px;
+        }
+
+            .crm-wrapper.sidebar-collapsed .sidebar-link i {
+                font-size: 19px;
+            }
+
+        .crm-wrapper.sidebar-collapsed .sidebar-user {
+            justify-content: center;
+            padding: 15px 8px;
+        }
+
+        /* RESPONSIVE */
+        .sidebar-overlay {
+            display: none;
+        }
+
+        @@media (max-width: 900px) {
+            .crm-sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: var(--crm-sidebar-width);
+                transform: translateX(-100%);
+                overflow-y: auto;
+            }
+
+            .crm-wrapper.mobile-sidebar-open .crm-sidebar {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 1040;
+                background: rgba(15,23,42,.48);
+            }
+
+            .crm-wrapper.mobile-sidebar-open .sidebar-overlay {
+                display: block;
+            }
+
+            .crm-wrapper.sidebar-collapsed .crm-sidebar {
+                width: var(--crm-sidebar-width);
+                flex-basis: var(--crm-sidebar-width);
+            }
+
+            .crm-wrapper.sidebar-collapsed .brand-title,
+            .crm-wrapper.sidebar-collapsed .brand-subtitle,
+            .crm-wrapper.sidebar-collapsed .sidebar-section-title,
+            .crm-wrapper.sidebar-collapsed .sidebar-link span,
+            .crm-wrapper.sidebar-collapsed .user-info,
+            .crm-wrapper.sidebar-collapsed .logout-button {
+                display: initial;
+            }
+
+            .crm-wrapper.sidebar-collapsed .sidebar-brand {
+                justify-content: flex-start;
+                padding: 20px 22px;
+            }
+
+            .crm-wrapper.sidebar-collapsed .sidebar-link {
+                justify-content: flex-start;
+                padding: 11px 13px;
+            }
+
+            .crm-wrapper.sidebar-collapsed .sidebar-user {
+                justify-content: flex-start;
+                padding: 17px 15px;
+            }
+
+            .crm-topbar {
+                min-height: 76px;
+                padding: 15px 20px;
+            }
+
+            .crm-content {
+                padding: 22px 20px;
+            }
+
+            .crm-footer {
+                padding: 15px 20px;
+            }
+        }
+
+        @@media (max-width: 575px) {
+            .crm-topbar {
+                align-items: flex-start;
+                padding: 14px;
+            }
+
+            .topbar-title {
+                font-size: 18px;
+            }
+
+            .topbar-date {
+                font-size: 11px;
+            }
+
+            .topbar-user > div:last-child {
+                display: none;
+            }
+
+            .crm-content {
+                padding: 17px 13px;
+            }
+
+            .crm-footer {
+                padding: 14px;
+                font-size: 10px;
+            }
+        }
+    </style>
+
+    <link rel="stylesheet" href="~/css/crm-polish.css" asp-append-version="true" />
+</head>
+
+<body>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div class="crm-wrapper" id="crmWrapper">
+
+            <aside class="crm-sidebar" id="crmSidebar">
+                <div class="sidebar-brand">
+                    <div class="brand-logo">7C</div>
+                    <div>
+                        <div class="brand-title">CRM7Canales</div>
+                        <div class="brand-subtitle">Gestión comercial</div>
+                    </div>
+                </div>
+
+                <nav class="sidebar-navigation" aria-label="Navegación principal">
+                    <div class="sidebar-section">
+                        <div class="sidebar-section-title">PRINCIPAL</div>
+
+                        <a asp-controller="Home" asp-action="Index" class="sidebar-link">
+                            <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+                        </a>
+
+                        <a asp-controller="Contactos" asp-action="Index" class="sidebar-link">
+                            <i class="bi bi-people"></i><span>Contactos</span>
+                        </a>
+
+                        <a asp-controller="Campanas" asp-action="Index" class="sidebar-link">
+                            <i class="bi bi-megaphone"></i><span>Campañas</span>
+                        </a>
+
+                        <a asp-controller="MensajeEnviados" asp-action="Index" class="sidebar-link">
+                            <i class="bi bi-chat-left-text"></i><span>Mensajes</span>
+                        </a>
+
+                        <a asp-controller="Automatizaciones" asp-action="Index" class="sidebar-link">
+                            <i class="bi bi-diagram-3"></i><span>Automatizaciones</span>
+                        </a>
+
+                        <a asp-controller="Reportes" asp-action="Index" class="sidebar-link">
+                            <i class="bi bi-bar-chart-line"></i><span>Reportes</span>
+                        </a>
+
+                        <a href="/N8n/Enviar" class="sidebar-link">
+                            <i class="bi bi-whatsapp"></i><span>Enviar WhatsApp</span>
+                        </a>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <div class="sidebar-section-title">ADMINISTRACIÓN</div>
+
+                        <a asp-controller="Segmentoes" asp-action="Index" class="sidebar-link">
+                            <i class="bi bi-tags"></i><span>Segmentos</span>
+                        </a>
+
+                        <a asp-controller="PlantillaMensajes" asp-action="Index" class="sidebar-link">
+                            <i class="bi bi-file-earmark-text"></i><span>Plantillas</span>
+                        </a>
+
+                        @if (User.IsInRole("Administrador"))
+                        {
+                            <a asp-controller="Usuarios" asp-action="Index" class="sidebar-link">
+                                <i class="bi bi-person-gear"></i><span>Usuarios</span>
+                            </a>
+                        }
+                    </div>
+                </nav>
+
+                <div class="sidebar-user">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="user-avatar">
+                            @(User.Identity.Name?.FirstOrDefault().ToString().ToUpperInvariant() ?? "U")
+                        </div>
+
+                        <div class="user-info">
+                            <div class="user-name">@User.Identity.Name</div>
+                            <div class="user-role">
+                                @(User.IsInRole("Administrador") ? "Administrador" : "Vendedor")
+                            </div>
+                        </div>
+
+                        <form asp-controller="Cuenta" asp-action="Logout" method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="logout-button" title="Cerrar sesión"
+                                    aria-label="Cerrar sesión">
+                                <i class="bi bi-box-arrow-right"></i>
+                            </button>
+                        </form>
+                    }
+                </div>
+            </aside>
+
+            <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+            <div class="crm-main">
+                <header class="crm-topbar">
+                    <div class="topbar-heading">
+                        <button type="button" class="sidebar-toggle" id="sidebarToggle"
+                                aria-label="Mostrar u ocultar menú" title="Menú">
+                            <i class="bi bi-list"></i>
+                        </button>
+
+                        <div>
+                            <div class="topbar-title">@ViewData["Title"]</div>
+                            <div class="topbar-date">
+                                @DateTime.Now.ToString(
+                                "dddd, dd 'de' MMMM 'de' yyyy",
+                                                        new System.Globalization.CultureInfo("es-PE"))
+                        </div>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <div class="topbar-user">
+                                <div class="topbar-user-avatar">
+                                    @(User.Identity.Name?.FirstOrDefault().ToString().ToUpperInvariant() ?? "U")
+                                </div>
+                                <div>
+                                    <div class="topbar-user-name">@User.Identity.Name</div>
+                                    <div class="topbar-user-role">
+                                        @(User.IsInRole("Administrador") ? "Administrador" : "Vendedor")
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </header>
+
+                <main class="crm-content">
+                    @RenderBody()
+                </main>
+
+                <footer class="crm-footer">
+                    <span>CRM7Canales</span>
+                    <span>© @DateTime.Now.Year 7CANALES MARKETING DIGITAL S.R.L.</span>
+                </footer>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- LOGIN: vista independiente, sin menú ni encabezado del CRM -->
+        <main class="auth-layout">
+            @RenderBody()
+        </main>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        (() => {
+            const wrapper = document.getElementById("crmWrapper");
+            const toggle = document.getElementById("sidebarToggle");
+            const overlay = document.getElementById("sidebarOverlay");
+            const sidebarLinks = document.querySelectorAll(".sidebar-link");
+
+            // En el Login no existe el menú lateral.
+            if (!wrapper || !toggle || !overlay) {
+                return;
+            }
+
+            function esMovil() {
+                return window.matchMedia("(max-width: 900px)").matches;
+            }
+
+            toggle.addEventListener("click", () => {
+                if (esMovil()) {
+                    wrapper.classList.toggle("mobile-sidebar-open");
+                } else {
+                    wrapper.classList.toggle("sidebar-collapsed");
+                }
+            });
+
+            overlay.addEventListener("click", () => {
+                wrapper.classList.remove("mobile-sidebar-open");
+            });
+
+            sidebarLinks.forEach(link => {
+                const linkUrl = new URL(link.href, window.location.origin);
+                const currentUrl = new URL(window.location.href);
+
+                if (linkUrl.pathname.toLowerCase() === currentUrl.pathname.toLowerCase()) {
+                    link.classList.add("active");
+                }
+
+                link.addEventListener("click", () => {
+                    if (esMovil()) {
+                        wrapper.classList.remove("mobile-sidebar-open");
+                    }
+                });
+            });
+
+            window.addEventListener("resize", () => {
+                if (!esMovil()) {
+                    wrapper.classList.remove("mobile-sidebar-open");
+                }
+            });
+        })();
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

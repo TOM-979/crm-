@@ -1,0 +1,841 @@
+﻿@model IEnumerable<CRM7Canales.Models.Campana>
+
+@{
+    ViewData["Title"] = "Campañas";
+
+    var campanas = Model?.ToList() ?? new List<CRM7Canales.Models.Campana>();
+    var totalCampanas = campanas.Count;
+    var borradores = campanas.Count(c => c.Estado == "Borrador");
+    var programadas = campanas.Count(c => c.Estado == "Programada");
+    var preparadas = campanas.Count(c => c.Estado == "Preparada");
+    var enviadas = campanas.Count(c => c.Estado == "Enviada");
+    var canceladas = campanas.Count(c => c.Estado == "Cancelada");
+}
+
+<style>
+    /* =====================================================
+           CRM7CANALES | MÓDULO DE CAMPAÑAS
+           Estilos encapsulados para no alterar otros módulos.
+           ===================================================== */
+    .campaign-page {
+        --campaign-primary: #2457c5;
+        --campaign-primary-dark: #19449f;
+        --campaign-ink: #17243a;
+        --campaign-muted: #718096;
+        --campaign-border: #e4eaf2;
+        --campaign-surface: #ffffff;
+        width: 100%;
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 30px 32px 42px;
+        color: var(--campaign-ink);
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+        .campaign-page *, .campaign-page *::before, .campaign-page *::after {
+            box-sizing: border-box;
+        }
+
+        .campaign-page .campaign-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 22px;
+            margin-bottom: 25px;
+        }
+
+        .campaign-page .campaign-eyebrow {
+            margin: 0 0 8px;
+            color: var(--campaign-primary);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+        }
+
+        .campaign-page .campaign-title {
+            margin: 0;
+            color: #152238;
+            font-size: clamp(25px, 2.2vw, 31px);
+            line-height: 1.2;
+            font-weight: 750;
+            letter-spacing: -.045em;
+        }
+
+        .campaign-page .campaign-description {
+            margin: 8px 0 0;
+            color: var(--campaign-muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .campaign-page .campaign-primary-btn {
+            min-height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 0 17px;
+            border: 1px solid var(--campaign-primary);
+            border-radius: 8px;
+            background: var(--campaign-primary);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            box-shadow: 0 3px 8px rgba(36,87,197,.14);
+            transition: .18s ease;
+        }
+
+            .campaign-page .campaign-primary-btn:hover {
+                background: var(--campaign-primary-dark);
+                border-color: var(--campaign-primary-dark);
+                color: #fff;
+                transform: translateY(-1px);
+                box-shadow: 0 6px 14px rgba(36,87,197,.18);
+            }
+
+        .campaign-page .campaign-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .campaign-page .campaign-kpi {
+            min-height: 119px;
+            padding: 18px 19px;
+            border: 1px solid var(--campaign-border);
+            border-radius: 11px;
+            background: var(--campaign-surface);
+            box-shadow: 0 3px 12px rgba(20,35,60,.035);
+        }
+
+        .campaign-page .kpi-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .campaign-page .kpi-label {
+            color: #718096;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .075em;
+            text-transform: uppercase;
+        }
+
+        .campaign-page .kpi-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: #edf3ff;
+            color: var(--campaign-primary);
+            font-size: 15px;
+        }
+
+        .campaign-page .kpi-value {
+            margin-top: 10px;
+            color: #17243a;
+            font-size: 27px;
+            line-height: 1;
+            font-weight: 750;
+            letter-spacing: -.04em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .campaign-page .kpi-note {
+            margin-top: 7px;
+            color: #8995a7;
+            font-size: 11px;
+        }
+
+        .campaign-page .campaign-panel {
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 1px solid var(--campaign-border);
+            border-radius: 11px;
+            background: #fff;
+            box-shadow: 0 3px 12px rgba(20,35,60,.035);
+        }
+
+        .campaign-page .campaign-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 17px 20px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .campaign-page .campaign-panel-title {
+            margin: 0;
+            color: #1d2b42;
+            font-size: 14px;
+            font-weight: 750;
+            letter-spacing: -.01em;
+        }
+
+        .campaign-page .campaign-panel-subtitle {
+            margin: 4px 0 0;
+            color: #8793a5;
+            font-size: 11px;
+        }
+
+        .campaign-page .campaign-panel-body {
+            padding: 19px 20px;
+        }
+
+        .campaign-page .campaign-filters {
+            display: grid;
+            grid-template-columns: minmax(220px, 2fr) minmax(150px, 1fr) minmax(150px, 1fr) auto;
+            align-items: end;
+            gap: 13px;
+        }
+
+        .campaign-page .filter-field label {
+            display: block;
+            margin: 0 0 7px;
+            color: #47566c;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .campaign-page .filter-field .form-control,
+        .campaign-page .filter-field .form-select {
+            min-height: 41px;
+            width: 100%;
+            border: 1px solid #dce3ed;
+            border-radius: 7px;
+            background-color: #fff;
+            color: #29384e;
+            font-size: 12px;
+            box-shadow: none;
+        }
+
+            .campaign-page .filter-field .form-control:focus,
+            .campaign-page .filter-field .form-select:focus {
+                border-color: #8eaceb;
+                box-shadow: 0 0 0 3px rgba(36,87,197,.09);
+            }
+
+        .campaign-page .filter-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .campaign-page .filter-btn {
+            min-height: 41px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 0 13px;
+            border: 1px solid #d8e0eb;
+            border-radius: 7px;
+            background: #fff;
+            color: #45546a;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: .18s ease;
+        }
+
+        .campaign-page .filter-btn-primary {
+            border-color: var(--campaign-primary);
+            background: var(--campaign-primary);
+            color: #fff;
+        }
+
+            .campaign-page .filter-btn-primary:hover {
+                border-color: var(--campaign-primary-dark);
+                background: var(--campaign-primary-dark);
+                color: #fff;
+            }
+
+        .campaign-page .filter-btn:not(.filter-btn-primary):hover {
+            background: #f7f9fc;
+            color: #1e3f78;
+        }
+
+        .campaign-page .campaign-count {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 9px;
+            border: 1px solid #e1e9f7;
+            border-radius: 6px;
+            background: #f3f7ff;
+            color: #315da9;
+            font-size: 10px;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .campaign-page .campaign-table-wrap {
+            overflow-x: auto;
+        }
+
+        .campaign-page .campaign-table {
+            width: 100%;
+            min-width: 850px;
+            margin: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+            .campaign-page .campaign-table thead th {
+                padding: 13px 16px;
+                border-bottom: 1px solid #e5eaf1;
+                background: #f8fafd;
+                color: #758196;
+                font-size: 9px;
+                font-weight: 800;
+                letter-spacing: .075em;
+                text-align: left;
+                text-transform: uppercase;
+                white-space: nowrap;
+            }
+
+            .campaign-page .campaign-table tbody td {
+                padding: 14px 16px;
+                border-bottom: 1px solid #edf0f5;
+                color: #4b596d;
+                font-size: 11px;
+                vertical-align: middle;
+            }
+
+            .campaign-page .campaign-table tbody tr:last-child td {
+                border-bottom: 0;
+            }
+
+            .campaign-page .campaign-table tbody tr:hover {
+                background: #fafcff;
+            }
+
+        .campaign-page .campaign-name {
+            display: block;
+            color: #24344d;
+            font-size: 11px;
+            font-weight: 750;
+        }
+
+        .campaign-page .campaign-template {
+            display: block;
+            margin-top: 4px;
+            color: #8a96a8;
+            font-size: 10px;
+        }
+
+        .campaign-page .channel-pill, .campaign-page .segment-pill, .campaign-page .status-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px 8px;
+            border-radius: 5px;
+            font-size: 9px;
+            font-weight: 750;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .campaign-page .channel-email {
+            background: #edf3ff;
+            color: #315da9;
+        }
+
+        .campaign-page .channel-whatsapp {
+            background: #eaf7f0;
+            color: #18734b;
+        }
+
+        .campaign-page .segment-pill {
+            border: 1px solid #e1e6ee;
+            background: #f8fafc;
+            color: #59677b;
+            font-weight: 650;
+        }
+
+        .campaign-page .status-draft {
+            background: #f0f2f5;
+            color: #5d6878;
+        }
+
+        .campaign-page .status-scheduled {
+            background: #edf4ff;
+            color: #285bb5;
+        }
+
+        .campaign-page .status-ready {
+            background: #fff5df;
+            color: #94620d;
+        }
+
+        .campaign-page .status-sent {
+            background: #eaf7ef;
+            color: #187348;
+        }
+
+        .campaign-page .status-cancelled {
+            background: #fff0f0;
+            color: #b33c48;
+        }
+
+        .campaign-page .date-main {
+            color: #435168;
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .campaign-page .date-secondary {
+            display: block;
+            margin-top: 3px;
+            color: #929cad;
+            font-size: 10px;
+        }
+
+        .campaign-page .campaign-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .campaign-page .action-btn {
+            width: 31px;
+            height: 31px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 1px solid #dce3ed;
+            border-radius: 7px;
+            background: #fff;
+            color: #65748a;
+            font-size: 12px;
+            text-decoration: none;
+            transition: .18s ease;
+        }
+
+            .campaign-page .action-btn:hover {
+                border-color: #a9bee9;
+                background: #f3f7ff;
+                color: #2457c5;
+            }
+
+        .campaign-page .action-edit:hover {
+            border-color: #a9bee9;
+            background: #f3f7ff;
+            color: #2457c5;
+        }
+
+        .campaign-page .action-delete:hover, .campaign-page .action-cancel:hover {
+            border-color: #efb9be;
+            background: #fff4f4;
+            color: #b83240;
+        }
+
+        .campaign-page .action-send {
+            width: auto;
+            min-width: 100px;
+            padding: 0 10px;
+            border-color: #b9e2ca;
+            background: #f0faf4;
+            color: #187348;
+            font-size: 10px;
+            font-weight: 750;
+        }
+
+            .campaign-page .action-send:hover {
+                border-color: #81c9a0;
+                background: #e5f6ec;
+                color: #125c39;
+            }
+
+        .campaign-page .campaign-empty {
+            padding: 48px 20px !important;
+            text-align: center;
+        }
+
+            .campaign-page .campaign-empty i {
+                display: block;
+                margin-bottom: 12px;
+                color: #9aa8bb;
+                font-size: 27px;
+            }
+
+            .campaign-page .campaign-empty strong {
+                display: block;
+                color: #34445b;
+                font-size: 13px;
+            }
+
+            .campaign-page .campaign-empty span {
+                display: block;
+                margin-top: 5px;
+                color: #8995a7;
+                font-size: 11px;
+            }
+
+        .campaign-page .campaign-alert {
+            margin-bottom: 18px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .campaign-page .campaign-footnote {
+            padding: 12px 18px;
+            border-top: 1px solid #edf0f5;
+            color: #8995a7;
+            font-size: 10px;
+        }
+
+    @@media (max-width: 1100px) {
+        .campaign-page {
+            padding: 25px 22px 35px;
+        }
+
+            .campaign-page .campaign-kpis {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+            }
+
+            .campaign-page .campaign-filters {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+            }
+    }
+
+    @@media (max-width: 640px) {
+        .campaign-page {
+            padding: 20px 13px 28px;
+        }
+
+            .campaign-page .campaign-heading {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .campaign-page .campaign-primary-btn {
+                width: 100%;
+            }
+
+            .campaign-page .campaign-kpis {
+                gap: 10px;
+            }
+
+            .campaign-page .campaign-kpi {
+                min-height: 108px;
+                padding: 14px;
+            }
+
+            .campaign-page .kpi-value {
+                font-size: 24px;
+            }
+
+            .campaign-page .campaign-filters {
+                grid-template-columns: 1fr;
+            }
+
+            .campaign-page .filter-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .campaign-page .filter-btn {
+                width: 100%;
+            }
+
+            .campaign-page .campaign-panel-header, .campaign-page .campaign-panel-body {
+                padding: 15px;
+            }
+    }
+</style>
+
+<div class="campaign-page">
+    <header class="campaign-heading">
+        <div>
+            <p class="campaign-eyebrow">Gestión comercial / Marketing</p>
+            <h1 class="campaign-title">Campañas</h1>
+            <p class="campaign-description">Administra, organiza y supervisa las campañas de comunicación de la empresa.</p>
+        </div>
+        <div>
+            <a asp-action="Create" class="campaign-primary-btn">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <span>Nueva campaña</span>
+            </a>
+        </div>
+    </header>
+
+    @if (TempData["Resultado"] != null)
+    {
+        <div class="alert alert-success campaign-alert" role="status">
+            <i class="bi bi-check-circle me-2" aria-hidden="true"></i>@TempData["Resultado"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger campaign-alert" role="alert">
+            <i class="bi bi-exclamation-circle me-2" aria-hidden="true"></i>@TempData["Error"]
+        </div>
+    }
+
+    <section class="campaign-kpis" aria-label="Resumen de campañas">
+        <article class="campaign-kpi">
+            <div class="kpi-top">
+                <span class="kpi-label">Total de campañas</span>
+                <span class="kpi-icon"><i class="bi bi-megaphone" aria-hidden="true"></i></span>
+            </div>
+            <div class="kpi-value">@totalCampanas</div>
+            <div class="kpi-note">Registros disponibles en el sistema</div>
+        </article>
+        <article class="campaign-kpi">
+            <div class="kpi-top">
+                <span class="kpi-label">Programadas</span>
+                <span class="kpi-icon"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
+            </div>
+            <div class="kpi-value">@programadas</div>
+            <div class="kpi-note">Pendientes de ejecución según programación</div>
+        </article>
+        <article class="campaign-kpi">
+            <div class="kpi-top">
+                <span class="kpi-label">Preparadas</span>
+                <span class="kpi-icon"><i class="bi bi-send-check" aria-hidden="true"></i></span>
+            </div>
+            <div class="kpi-value">@preparadas</div>
+            <div class="kpi-note">Listas para iniciar el envío</div>
+        </article>
+        <article class="campaign-kpi">
+            <div class="kpi-top">
+                <span class="kpi-label">Enviadas</span>
+                <span class="kpi-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+            </div>
+            <div class="kpi-value">@enviadas</div>
+            <div class="kpi-note">Campañas registradas como enviadas</div>
+        </article>
+    </section>
+
+    <section class="campaign-panel">
+        <div class="campaign-panel-header">
+            <div>
+                <h2 class="campaign-panel-title">Búsqueda y filtros</h2>
+                <p class="campaign-panel-subtitle">Localiza campañas por nombre, estado o canal de comunicación.</p>
+            </div>
+            <span class="campaign-count">@totalCampanas registros</span>
+        </div>
+        <div class="campaign-panel-body">
+            <form asp-action="Index" method="get">
+                <div class="campaign-filters">
+                    <div class="filter-field">
+                        <label for="buscarCampana">Buscar campaña</label>
+                        <input id="buscarCampana" type="text" name="buscar" value="@ViewBag.Buscar"
+                               class="form-control" placeholder="Nombre, mensaje o segmento..." />
+                    </div>
+                    <div class="filter-field">
+                        <label for="estadoCampana">Estado</label>
+                        <select id="estadoCampana" name="estado" class="form-select">
+                            <option value="" selected="@(string.IsNullOrEmpty(ViewBag.Estado as string) ? "selected" : null)">Todos los estados</option>
+                            <option value="Borrador" selected="@(ViewBag.Estado == "Borrador" ? "selected" : null)">Borrador</option>
+                            <option value="Programada" selected="@(ViewBag.Estado == "Programada" ? "selected" : null)">Programada</option>
+                            <option value="Preparada" selected="@(ViewBag.Estado == "Preparada" ? "selected" : null)">Preparada</option>
+                            <option value="Enviada" selected="@(ViewBag.Estado == "Enviada" ? "selected" : null)">Enviada</option>
+                            <option value="Cancelada" selected="@(ViewBag.Estado == "Cancelada" ? "selected" : null)">Cancelada</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label for="canalCampana">Canal</label>
+                        <select id="canalCampana" name="canal" class="form-select">
+                            <option value="" selected="@(string.IsNullOrEmpty(ViewBag.Canal as string) ? "selected" : null)">Todos los canales</option>
+                            <option value="WhatsApp" selected="@(ViewBag.Canal == "WhatsApp" ? "selected" : null)">WhatsApp</option>
+                            <option value="Email" selected="@(ViewBag.Canal == "Email" ? "selected" : null)">Correo electrónico</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button type="submit" class="filter-btn filter-btn-primary">
+                            <i class="bi bi-search" aria-hidden="true"></i> Buscar
+                        </button>
+                        <a asp-action="Index" class="filter-btn">
+                            <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Limpiar
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="campaign-panel">
+        <div class="campaign-panel-header">
+            <div>
+                <h2 class="campaign-panel-title">Listado de campañas</h2>
+                <p class="campaign-panel-subtitle">Consulta el estado, canal, programación y acciones disponibles para cada campaña.</p>
+            </div>
+        </div>
+        <div class="campaign-table-wrap">
+            <table class="campaign-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Campaña</th>
+                        <th scope="col">Canal</th>
+                        <th scope="col">Segmento</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Programación</th>
+                        <th scope="col">Creación</th>
+                        <th scope="col">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!campanas.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="campaign-empty">
+                                <i class="bi bi-inbox" aria-hidden="true"></i>
+                                <strong>No se encontraron campañas</strong>
+                                <span>Prueba modificando los filtros o registra una nueva campaña.</span>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in campanas)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="campaign-name">@item.Nombre</span>
+                                    @if (item.PlantillaMensaje != null)
+                                    {
+                                        <span class="campaign-template">Plantilla: @item.PlantillaMensaje.Nombre</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.Canal == "WhatsApp")
+                                    {
+                                        <span class="channel-pill channel-whatsapp">WhatsApp</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="channel-pill channel-email">Email</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(item.Segmento))
+                                    {
+                                        <span class="segment-pill">@item.Segmento</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="date-main">Todos</span>
+                                    }
+                                </td>
+                                <td>
+                                    @switch (item.Estado)
+                                    {
+                                        case "Borrador":
+                                            <span class="status-pill status-draft">Borrador</span>
+                                            break;
+                                        case "Programada":
+                                            <span class="status-pill status-scheduled">Programada</span>
+                                            break;
+                                        case "Preparada":
+                                            <span class="status-pill status-ready">Preparada</span>
+                                            break;
+                                        case "Enviada":
+                                            <span class="status-pill status-sent">Enviada</span>
+                                            break;
+                                        case "Cancelada":
+                                            <span class="status-pill status-cancelled">Cancelada</span>
+                                            break;
+                                        default:
+                                            <span class="status-pill status-draft">@item.Estado</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.FechaProgramada.HasValue)
+                                    {
+                                        <span class="date-main">@item.FechaProgramada.Value.ToString("dd/MM/yyyy")</span>
+                                        <span class="date-secondary">@item.FechaProgramada.Value.ToString("HH:mm")</span>
+                                    }
+                                    else if (item.FechaEnvio.HasValue)
+                                    {
+                                        <span class="date-main">Procesada</span>
+                                        <span class="date-secondary">@item.FechaEnvio.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="date-main">Sin programación</span>
+                                    }
+                                </td>
+                                <td><span class="date-main">@item.FechaCreacion.ToString("dd/MM/yyyy")</span></td>
+                                <td>
+                                    <div class="campaign-actions">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="action-btn"
+                                           title="Ver detalles" aria-label="Ver detalles de @item.Nombre">
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                        </a>
+
+                                        @if (item.Estado != "Enviada")
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="action-btn action-edit"
+                                               title="Editar" aria-label="Editar @item.Nombre">
+                                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                                            </a>
+                                        }
+
+                                        @if (item.Estado == "Borrador")
+                                        {
+                                            <form asp-action="Ejecutar" asp-route-id="@item.Id" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="action-btn" title="Preparar campaña"
+                                                        aria-label="Preparar @item.Nombre">
+                                                    <i class="bi bi-play-fill" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        }
+
+                                        @if (item.Estado == "Programada")
+                                        {
+                                            <form asp-action="Cancelar" asp-route-id="@item.Id" method="post"
+                                                  onsubmit="return confirm('¿Deseas cancelar esta campaña programada?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="action-btn action-cancel" title="Cancelar campaña"
+                                                        aria-label="Cancelar @item.Nombre">
+                                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        }
+
+                                        @if (item.Estado == "Preparada")
+                                        {
+                                            <form asp-action="EnviarMasiva" asp-route-id="@item.Id" method="post"
+                                                  onsubmit="return confirm('¿Enviar esta campaña a todos los contactos autorizados seleccionados?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="action-btn action-send" title="Enviar campaña por n8n y WhatsApp">
+                                                    <i class="bi bi-send" aria-hidden="true"></i> Enviar
+                                                </button>
+                                            </form>
+                                        }
+
+                                        @if (item.Estado != "Enviada" && item.Estado != "Preparada")
+                                        {
+                                            <a asp-action="Delete" asp-route-id="@item.Id" class="action-btn action-delete"
+                                               title="Eliminar" aria-label="Eliminar @item.Nombre">
+                                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="campaign-footnote">
+            Resumen de estados: @borradores borradores · @programadas programadas · @preparadas preparadas · @enviadas enviadas · @canceladas canceladas.
+        </div>
+    </section>
+</div>

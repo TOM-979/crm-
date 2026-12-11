@@ -1,0 +1,328 @@
+﻿@model IEnumerable<CRM7Canales.Controllers.UsuarioViewModel>
+
+@{
+    ViewData["Title"] = "Usuarios";
+}
+
+<div class="container-fluid">
+
+    <div class="dashboard-header">
+
+        <div class="dashboard-title">
+            Usuarios
+        </div>
+
+        <div class="dashboard-subtitle">
+            Administración de usuarios y permisos de acceso al CRM.
+        </div>
+
+    </div>
+
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+
+    <!-- ENCABEZADO -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <span class="text-muted">
+                @Model.Count() usuarios registrados
+            </span>
+
+        </div>
+
+        <a asp-action="Create"
+           class="btn btn-primary">
+
+            <i class="bi bi-person-plus me-1"></i>
+
+            Nuevo usuario
+
+        </a>
+
+    </div>
+
+
+    <!-- BUSCADOR -->
+
+    <div class="dashboard-panel mb-4">
+
+        <div class="panel-body">
+
+            <form asp-action="Index"
+                  method="get">
+
+                <div class="row g-2">
+
+                    <div class="col-md-8">
+
+                        <input type="text"
+                               name="buscar"
+                               value="@ViewBag.Buscar"
+                               class="form-control"
+                               placeholder="Buscar por correo electrónico..." />
+
+                    </div>
+
+                    <div class="col-md-4 d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-search me-1"></i>
+
+                            Buscar
+
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            Limpiar
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- TABLA -->
+
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+
+            <div>
+
+                <div class="panel-title">
+                    Usuarios del sistema
+                </div>
+
+                <div class="panel-subtitle">
+                    Cuentas con acceso al CRM
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="panel-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table align-middle">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Usuario
+                            </th>
+
+                            <th>
+                                Rol
+                            </th>
+
+                            <th>
+                                Estado
+                            </th>
+
+                            <th>
+                                Acciones
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+
+                                <td colspan="4"
+                                    class="text-center text-muted py-5">
+
+                                    No se encontraron usuarios.
+
+                                </td>
+
+                            </tr>
+                        }
+                        else
+                        {
+
+                            foreach (var usuario in Model)
+                            {
+                                <tr>
+
+                                    <td>
+
+                                        <div class="d-flex align-items-center gap-3">
+
+                                            <div class="user-cell-avatar">
+
+                                                @(string.IsNullOrEmpty(usuario.Email) ? "U" : usuario.Email.Substring(0, 1).ToUpper())
+
+                                            </div>
+
+                                            <div>
+
+                                                <div class="fw-semibold user-cell-name">
+
+                                                    @usuario.Email
+
+                                                </div>
+
+                                                <small class="text-muted">
+
+                                                    Cuenta de acceso
+
+                                                </small>
+
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        @if (usuario.Rol == "Administrador")
+                                        {
+                                            <span class="badge bg-primary">
+
+                                                Administrador
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+
+                                                Vendedor
+
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <td>
+
+                                        @if (usuario.Activo)
+                                        {
+                                            <span class="badge bg-success">
+
+                                                Activo
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+
+                                                Inactivo
+
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@usuario.Id"
+                                           class="btn btn-sm btn-outline-primary">
+
+                                            <i class="bi bi-pencil"></i>
+
+                                            Editar
+
+                                        </a>
+
+
+                                        <form asp-action="CambiarEstado"
+                                              asp-route-id="@usuario.Id"
+                                              method="post"
+                                              class="d-inline">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-warning">
+
+                                                @if (usuario.Activo)
+                                                {
+                                                    <span>
+                                                        Desactivar
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span>
+                                                        Activar
+                                                    </span>
+                                                }
+
+                                            </button>
+
+                                        </form>
+
+
+                                        <form asp-action="Delete"
+                                              asp-route-id="@usuario.Id"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('¿Eliminar este usuario?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+
+                                                <i class="bi bi-trash"></i>
+
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

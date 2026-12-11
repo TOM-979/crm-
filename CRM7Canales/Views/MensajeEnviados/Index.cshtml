@@ -1,0 +1,970 @@
+﻿@model IEnumerable<CRM7Canales.Models.MensajeEnviado>
+
+@{
+    ViewData["Title"] = "Mensajes";
+
+    var mensajes = Model.ToList();
+
+    var campanas = mensajes
+        .Where(x => x.Campana != null)
+        .GroupBy(x => new
+        {
+            x.CampanaId,
+            Nombre = x.Campana!.Nombre
+        })
+        .Select(g => new
+        {
+            Id = g.Key.CampanaId,
+            Nombre = g.Key.Nombre,
+            Total = g.Count(),
+            Pendientes = g.Count(x => x.Estado == "Pendiente"),
+            Enviados = g.Count(x => x.Estado == "Enviado"),
+            Errores = g.Count(x => x.Estado == "Error"),
+            Canal = g.First().Canal
+        })
+        .OrderByDescending(x => x.Id)
+        .ToList();
+}
+
+<div class="container-fluid">
+
+    <!-- ENCABEZADO -->
+
+    <div class="dashboard-header">
+
+        <div class="dashboard-title">
+            Mensajes
+        </div>
+
+        <div class="dashboard-subtitle">
+            Gestión y seguimiento de mensajes de las campañas.
+        </div>
+
+    </div>
+
+
+    <!-- RESULTADO -->
+    @if (TempData["Resultado"] != null)
+    {
+        <div class="alert alert-success">
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["Resultado"]
+        </div>
+    }
+
+
+    <!-- ERROR -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @TempData["Error"]
+        </div>
+    }
+
+
+    <!-- RESUMEN GENERAL -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="kpi-card">
+
+                <div class="kpi-top">
+
+                    <div class="kpi-label">
+                        Total mensajes
+                    </div>
+
+                    <div class="kpi-icon">
+                        <i class="bi bi-chat-left-text"></i>
+                    </div>
+
+                </div>
+
+                <div class="kpi-value">
+                    @mensajes.Count
+                </div>
+
+                <div class="kpi-description">
+                    Mensajes registrados en el CRM.
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="kpi-card">
+
+                <div class="kpi-top">
+
+                    <div class="kpi-label">
+                        Pendientes
+                    </div>
+
+                    <div class="kpi-icon">
+                        <i class="bi bi-clock"></i>
+                    </div>
+
+                </div>
+
+                <div class="kpi-value">
+                    @mensajes.Count(x => x.Estado == "Pendiente")
+                </div>
+
+                <div class="kpi-description">
+                    Mensajes pendientes de procesamiento.
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="kpi-card">
+
+                <div class="kpi-top">
+
+                    <div class="kpi-label">
+                        Enviados
+                    </div>
+
+                    <div class="kpi-icon">
+                        <i class="bi bi-send-check"></i>
+                    </div>
+
+                </div>
+
+                <div class="kpi-value">
+                    @mensajes.Count(x => x.Estado == "Enviado")
+                </div>
+
+                <div class="kpi-description">
+                    Mensajes procesados correctamente.
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="kpi-card">
+
+                <div class="kpi-top">
+
+                    <div class="kpi-label">
+                        Errores
+                    </div>
+
+                    <div class="kpi-icon">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+
+                </div>
+
+                <div class="kpi-value">
+                    @mensajes.Count(x => x.Estado == "Error")
+                </div>
+
+                <div class="kpi-description">
+                    Mensajes que requieren revisión.
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- FILTROS -->
+
+    <div class="dashboard-panel mb-4">
+
+        <div class="panel-header">
+
+            <div>
+
+                <div class="panel-title">
+                    Filtros de mensajes
+                </div>
+
+                <div class="panel-subtitle">
+                    Utiliza los criterios para localizar mensajes.
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="panel-body">
+
+            <form asp-action="Index"
+                  method="get">
+
+                <div class="row g-3">
+
+                    <!-- BUSCAR -->
+
+                    <div class="col-xl-5 col-md-6">
+
+                        <label class="form-label">
+                            Buscar
+                        </label>
+
+                        <input type="text"
+                               name="buscar"
+                               value="@ViewBag.Buscar"
+                               class="form-control"
+                               placeholder="Contacto, campaña, teléfono o mensaje..." />
+
+                    </div>
+
+
+                    <!-- ESTADO -->
+
+                    <div class="col-xl-2 col-md-6">
+
+                        <label class="form-label">
+                            Estado
+                        </label>
+
+                        <select name="estado"
+                                class="form-select">
+
+                            <option value="">
+                                Todos
+                            </option>
+
+                            @if (ViewBag.Estado == "Pendiente")
+                            {
+                                <option value="Pendiente"
+                                        selected>
+                                    Pendiente
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="Pendiente">
+                                    Pendiente
+                                </option>
+                            }
+
+                            @if (ViewBag.Estado == "Enviado")
+                            {
+                                <option value="Enviado"
+                                        selected>
+                                    Enviado
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="Enviado">
+                                    Enviado
+                                </option>
+                            }
+
+                            @if (ViewBag.Estado == "Error")
+                            {
+                                <option value="Error"
+                                        selected>
+                                    Error
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="Error">
+                                    Error
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- CANAL -->
+
+                    <div class="col-xl-2 col-md-6">
+
+                        <label class="form-label">
+                            Canal
+                        </label>
+
+                        <select name="canal"
+                                class="form-select">
+
+                            <option value="">
+                                Todos
+                            </option>
+
+                            @if (ViewBag.Canal == "WhatsApp")
+                            {
+                                <option value="WhatsApp"
+                                        selected>
+                                    WhatsApp
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="WhatsApp">
+                                    WhatsApp
+                                </option>
+                            }
+
+                            @if (ViewBag.Canal == "Email")
+                            {
+                                <option value="Email"
+                                        selected>
+                                    Email
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="Email">
+                                    Email
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- BOTONES -->
+
+                    <div class="col-xl-3 col-md-6 d-flex align-items-end gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            <i class="bi bi-search me-1"></i>
+
+                            Buscar
+
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            Limpiar
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- CAMPAÑAS -->
+
+    <div class="dashboard-panel mb-4">
+
+        <div class="panel-header">
+
+            <div>
+
+                <div class="panel-title">
+                    Campañas pendientes de envío
+                </div>
+
+                <div class="panel-subtitle">
+                    Envía todos los mensajes pendientes de una campaña.
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="panel-body p-0">
+
+            @if (!campanas.Any())
+            {
+                <div class="text-center text-muted py-5">
+
+                    <i class="bi bi-megaphone"
+                       style="font-size:32px;"></i>
+
+                    <div class="mt-2">
+                        No existen campañas con mensajes registrados.
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table align-middle">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Campaña
+                                </th>
+
+                                <th>
+                                    Canal
+                                </th>
+
+                                <th>
+                                    Total
+                                </th>
+
+                                <th>
+                                    Pendientes
+                                </th>
+
+                                <th>
+                                    Enviados
+                                </th>
+
+                                <th>
+                                    Errores
+                                </th>
+
+                                <th>
+                                    Acción
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var campana in campanas)
+                            {
+                                <tr>
+
+                                    <td>
+
+                                        <strong>
+                                            @campana.Nombre
+                                        </strong>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        @if (campana.Canal == "WhatsApp")
+                                        {
+                                            <span class="badge bg-success">
+                                                WhatsApp
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-primary">
+                                                @campana.Canal
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <span class="badge bg-light text-dark border">
+                                            @campana.Total
+                                        </span>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        @if (campana.Pendientes > 0)
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                @campana.Pendientes
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                0
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <td>
+
+                                        <span class="badge bg-success">
+                                            @campana.Enviados
+                                        </span>
+
+                                    </td>
+
+
+                                    <td>
+
+                                        @if (campana.Errores > 0)
+                                        {
+                                            <span class="badge bg-danger">
+                                                @campana.Errores
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                0
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <td>
+
+                                        @if (campana.Pendientes > 0 &&
+                                                                        campana.Canal == "WhatsApp")
+                                        {
+                                            <form asp-action="EnviarCampana"
+                                                  method="post"
+                                                  class="d-inline"
+                                                  onsubmit="return confirmarEnvio('@campana.Nombre', @campana.Pendientes);">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="campanaId"
+                                                       value="@campana.Id" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-success">
+
+                                                    <i class="bi bi-send me-1"></i>
+
+                                                    Enviar campaña
+
+                                                </button>
+
+                                            </form>
+                                        }
+                                        else if (campana.Pendientes == 0 &&
+                                        campana.Enviados > 0 &&
+                                        campana.Errores == 0)
+                                        {
+                                            <span class="badge bg-success">
+
+                                                <i class="bi bi-check-circle me-1"></i>
+
+                                                Completada
+
+                                            </span>
+                                        }
+                                        else if (campana.Errores > 0)
+                                        {
+                                            <span class="badge bg-danger">
+
+                                                <i class="bi bi-exclamation-circle me-1"></i>
+
+                                                Revisar errores
+
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Sin acciones
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+
+    <!-- MENSAJES INDIVIDUALES -->
+
+    <div class="dashboard-panel">
+
+        <div class="panel-header">
+
+            <div>
+
+                <div class="panel-title">
+                    Detalle de mensajes
+                </div>
+
+                <div class="panel-subtitle">
+                    Seguimiento individual de los mensajes generados.
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="panel-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table align-middle">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Contacto
+                            </th>
+
+                            <th>
+                                Campaña
+                            </th>
+
+                            <th>
+                                Canal
+                            </th>
+
+                            <th>
+                                Mensaje
+                            </th>
+
+                            <th>
+                                Estado
+                            </th>
+
+                            <th>
+                                Fecha
+                            </th>
+
+                            <th>
+                                Respuesta
+                            </th>
+
+                            <th>
+                                Acción
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @if (!mensajes.Any())
+                        {
+                            <tr>
+
+                                <td colspan="8"
+                                    class="text-center text-muted py-5">
+
+                                    <i class="bi bi-chat-left-text"
+                                       style="font-size:32px;"></i>
+
+                                    <div class="mt-2">
+                                        No se encontraron mensajes.
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (var mensaje in mensajes)
+                            {
+                                <tr>
+
+                                    <!-- CONTACTO -->
+
+                                    <td>
+
+                                        @if (mensaje.Contacto != null)
+                                        {
+                                            <strong>
+
+                                                @mensaje.Contacto.Nombre
+
+                                                @if (!string.IsNullOrWhiteSpace(
+                                                                                    mensaje.Contacto.Apellido))
+                                                {
+                                                    <span>
+                                                        @mensaje.Contacto.Apellido
+                                                    </span>
+                                                }
+
+                                            </strong>
+
+                                            @if (!string.IsNullOrWhiteSpace(
+                                                                            mensaje.Contacto.Telefono))
+                                            {
+                                                <br />
+
+                                                <small class="text-muted">
+
+                                                    @mensaje.Contacto.Telefono
+
+                                                </small>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Sin contacto
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- CAMPAÑA -->
+
+                                    <td>
+
+                                        @if (mensaje.Campana != null)
+                                        {
+                                            <strong>
+                                                @mensaje.Campana.Nombre
+                                            </strong>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Sin campaña
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- CANAL -->
+
+                                    <td>
+
+                                        @if (mensaje.Canal == "WhatsApp")
+                                        {
+                                            <span class="badge bg-success">
+                                                WhatsApp
+                                            </span>
+                                        }
+                                        else if (mensaje.Canal == "Email")
+                                        {
+                                            <span class="badge bg-primary">
+                                                Email
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                @mensaje.Canal
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- MENSAJE -->
+
+                                    <td style="min-width:250px; max-width:350px;">
+
+                                        <div style="white-space:normal;">
+
+                                            @mensaje.Mensaje
+
+                                        </div>
+
+                                    </td>
+
+
+                                    <!-- ESTADO -->
+
+                                    <td>
+
+                                        @if (mensaje.Estado == "Pendiente")
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Pendiente
+                                            </span>
+                                        }
+                                        else if (mensaje.Estado == "Enviado")
+                                        {
+                                            <span class="badge bg-success">
+                                                Enviado
+                                            </span>
+                                        }
+                                        else if (mensaje.Estado == "Error")
+                                        {
+                                            <span class="badge bg-danger">
+                                                Error
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                @mensaje.Estado
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- FECHA -->
+
+                                    <td>
+
+                                        @if (mensaje.FechaEnvio.HasValue)
+                                        {
+                                            @mensaje.FechaEnvio.Value.ToString(
+                                            "dd/MM/yyyy HH:mm")
+                                                                }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Pendiente
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- RESPUESTA -->
+
+                                    <td style="min-width:220px;">
+
+                                        @if (!string.IsNullOrWhiteSpace(
+                                                                        mensaje.Respuesta))
+                                        {
+                                            <small>
+                                                @mensaje.Respuesta
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                -
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- ACCIÓN -->
+
+                                    <td>
+
+                                        @if (mensaje.Estado == "Pendiente")
+                                        {
+                                            <form asp-action="Enviar"
+                                                  method="post"
+                                                  class="d-inline"
+                                                  onsubmit="return confirm('¿Enviar este mensaje?');">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@mensaje.Id" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-success"
+                                                        title="Enviar mensaje">
+
+                                                    <i class="bi bi-send"></i>
+
+                                                </button>
+
+                                            </form>
+                                        }
+                                        else if (mensaje.Estado == "Error")
+                                        {
+                                            <form asp-action="Reintentar"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@mensaje.Id" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-warning"
+                                                        title="Reintentar">
+
+                                                    <i class="bi bi-arrow-repeat"></i>
+
+                                                </button>
+
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-success">
+
+                                                <i class="bi bi-check-circle"></i>
+
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <script>
+
+        function confirmarEnvio(nombre, cantidad) {
+
+            return confirm(
+                "¿Deseas enviar la campaña '" +
+                nombre +
+                "' a " +
+                cantidad +
+                " contactos?"
+            );
+
+        }
+
+    </script>
+
+}

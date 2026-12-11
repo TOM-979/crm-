@@ -1,0 +1,852 @@
+﻿@model IEnumerable<CRM7Canales.Models.Contacto>
+
+@{
+    ViewData["Title"] = "Gestión de contactos";
+
+    var contactos = Model?.ToList() ?? new List<CRM7Canales.Models.Contacto>();
+    var total = contactos.Count;
+    var activos = contactos.Count(c => c.Estado == "Activo");
+    var autorizados = contactos.Count(c => c.AceptaComunicaciones);
+    var pendientes = contactos.Count(c => !c.AceptaComunicaciones);
+
+    var buscar = Context.Request.Query["buscar"].ToString();
+    var estado = Context.Request.Query["estado"].ToString();
+    var segmento = Context.Request.Query["segmento"].ToString();
+    var comunicacion = Context.Request.Query["comunicacion"].ToString();
+    var tipo = Context.Request.Query["tipo"].ToString();
+
+    string Iniciales(string? nombre, string? apellido)
+    {
+        var n = string.IsNullOrWhiteSpace(nombre) ? "" : nombre.Trim()[..1].ToUpper();
+        var a = string.IsNullOrWhiteSpace(apellido) ? "" : apellido.Trim()[..1].ToUpper();
+        return n + a;
+    }
+}
+
+<style>
+    .contacts-page {
+        --primary: #2563eb;
+        --primary-dark: #1d4ed8;
+        --ink: #172033;
+        --muted: #748198;
+        --line: #e8edf5;
+        color: var(--ink);
+        padding: 28px;
+        max-width: 1800px;
+        margin: 0 auto;
+    }
+
+        .contacts-page * {
+            box-sizing: border-box;
+        }
+
+    .contacts-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-bottom: 26px;
+    }
+
+    .contacts-eyebrow {
+        color: var(--primary);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .contacts-title {
+        font-size: clamp(25px, 3vw, 34px);
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin: 0 0 8px;
+    }
+
+    .contacts-subtitle {
+        color: var(--muted);
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .contacts-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .contacts-page .btn {
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 10px 15px;
+        transition: .18s ease;
+    }
+
+    .contacts-page .btn-primary {
+        background: var(--primary);
+        border-color: var(--primary);
+        box-shadow: 0 5px 12px rgba(37, 99, 235, .15);
+    }
+
+        .contacts-page .btn-primary:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+    .btn-soft {
+        background: #fff;
+        border: 1px solid #dce4f0;
+        color: #334155;
+    }
+
+        .btn-soft:hover {
+            background: #f5f8ff;
+            border-color: #cbd8ef;
+            color: var(--primary);
+        }
+
+    .contact-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 23px;
+    }
+
+    .contact-stat {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 21px;
+        min-width: 0;
+        box-shadow: 0 3px 12px rgba(20, 39, 75, .025);
+    }
+
+    .stat-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 17px;
+    }
+
+    .stat-label {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .65px;
+        text-transform: uppercase;
+    }
+
+    .stat-icon {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+        .stat-icon.green {
+            background: #ecfdf3;
+            color: #15945a;
+        }
+
+        .stat-icon.violet {
+            background: #f4f0ff;
+            color: #7955d9;
+        }
+
+        .stat-icon.amber {
+            background: #fff7e8;
+            color: #b7791f;
+        }
+
+    .stat-value {
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -1px;
+    }
+
+    .stat-foot {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 8px;
+    }
+
+    .contacts-card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        margin-bottom: 22px;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(20, 39, 75, .025);
+    }
+
+    .contacts-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 21px 23px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .contacts-card-title {
+        font-size: 15px;
+        font-weight: 800;
+        margin: 0 0 5px;
+    }
+
+    .contacts-card-desc {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .filter-body {
+        padding: 22px 23px;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+        gap: 14px;
+        align-items: end;
+    }
+
+    .contacts-page .form-label {
+        color: #344054;
+        font-size: 12px;
+        font-weight: 750;
+        margin-bottom: 8px;
+    }
+
+    .contacts-page .form-control,
+    .contacts-page .form-select {
+        min-height: 43px;
+        border: 1px solid #dce3ee;
+        border-radius: 10px;
+        font-size: 13px;
+        box-shadow: none;
+    }
+
+        .contacts-page .form-control:focus,
+        .contacts-page .form-select:focus {
+            border-color: #8bb5ff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
+        }
+
+    .filter-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .table-summary {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        padding: 0 23px 16px;
+    }
+
+    .count-pill {
+        background: #eff6ff;
+        color: #2457c5;
+        border-radius: 7px;
+        padding: 4px 8px;
+        font-weight: 800;
+    }
+
+    .table-responsive {
+        width: 100%;
+    }
+
+    .contacts-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+        .contacts-table thead th {
+            background: #f8faff;
+            color: #748198;
+            font-size: 10px;
+            letter-spacing: .7px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 15px 17px;
+            border-top: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .contacts-table tbody td {
+            padding: 15px 17px;
+            border-bottom: 1px solid #edf1f7;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        .contacts-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .contacts-table tbody tr:hover {
+            background: #fafcff;
+        }
+
+    .contact-person {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 190px;
+    }
+
+    .contact-avatar {
+        width: 39px;
+        height: 39px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, #dbeafe, #eff6ff);
+        color: #2457c5;
+        font-size: 12px;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .contact-name {
+        color: #172033;
+        font-size: 13px;
+        font-weight: 800;
+        margin-bottom: 4px;
+    }
+
+    .contact-meta {
+        color: #8b96a9;
+        font-size: 11px;
+    }
+
+    .contact-secondary {
+        color: #526079;
+    }
+
+    .contact-email {
+        color: #526079;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 7px;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .status-active {
+        background: #e9f9ef;
+        color: #16804a;
+    }
+
+    .status-inactive {
+        background: #f0f2f5;
+        color: #667085;
+    }
+
+    .status-yes {
+        background: #e9f9ef;
+        color: #16804a;
+    }
+
+    .status-no {
+        background: #fff0f0;
+        color: #c83737;
+    }
+
+    .segment-pill {
+        display: inline-block;
+        border: 1px solid #e0e6f0;
+        border-radius: 7px;
+        background: #f8faff;
+        color: #526079;
+        font-size: 10px;
+        font-weight: 750;
+        padding: 6px 9px;
+    }
+
+    .contact-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .icon-action {
+        width: 32px;
+        height: 32px;
+        display: inline-grid;
+        place-items: center;
+        border: 1px solid #e0e6f0;
+        border-radius: 9px;
+        background: #fff;
+        color: #526079;
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 13px;
+        padding: 0;
+    }
+
+        .icon-action:hover {
+            background: #eff6ff;
+            color: #2457c5;
+            border-color: #bcd3ff;
+        }
+
+        .icon-action.edit:hover {
+            background: #f3f0ff;
+            color: #7552ce;
+            border-color: #d9ccff;
+        }
+
+        .icon-action.toggle:hover {
+            background: #fff7e8;
+            color: #b7791f;
+            border-color: #f5d59b;
+        }
+
+        .icon-action.authorize:hover {
+            background: #e9f9ef;
+            color: #16804a;
+            border-color: #a8e5be;
+        }
+
+        .icon-action.delete:hover {
+            background: #fff0f0;
+            color: #c83737;
+            border-color: #ffc6c6;
+        }
+
+    .empty-state {
+        text-align: center;
+        padding: 55px 20px !important;
+        white-space: normal;
+    }
+
+    .empty-icon {
+        width: 58px;
+        height: 58px;
+        display: grid;
+        place-items: center;
+        border-radius: 17px;
+        background: #eff6ff;
+        color: #2563eb;
+        margin: 0 auto 15px;
+        font-size: 24px;
+    }
+
+    .empty-title {
+        font-size: 15px;
+        font-weight: 800;
+        margin-bottom: 7px;
+    }
+
+    .empty-desc {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 17px;
+    }
+
+    .contacts-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 15px 23px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    @@media (max-width: 1200px) {
+        .contact-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .filter-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .filter-buttons {
+            align-self: end;
+        }
+    }
+
+    @@media (max-width: 650px) {
+        .contacts-page {
+            padding: 16px;
+        }
+
+        .contact-stats {
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .contact-stat {
+            padding: 15px;
+        }
+
+        .stat-value {
+            font-size: 25px;
+        }
+
+        .stat-icon {
+            width: 35px;
+            height: 35px;
+        }
+
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .contacts-header {
+            align-items: flex-start;
+        }
+
+        .contacts-actions {
+            width: 100%;
+        }
+
+            .contacts-actions .btn {
+                flex: 1;
+            }
+
+        .contacts-card-header {
+            padding: 17px;
+        }
+
+        .filter-body {
+            padding: 17px;
+        }
+    }
+</style>
+
+<div class="contacts-page">
+
+    @if (TempData["Mensaje"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4" role="alert">
+            @TempData["Mensaje"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-4" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    }
+
+    <header class="contacts-header">
+        <div>
+            <div class="contacts-eyebrow">CRM / Gestión comercial</div>
+            <h1 class="contacts-title">Gestión de contactos</h1>
+            <p class="contacts-subtitle">
+                Administra tu base de clientes, organiza tus segmentos y controla los permisos de comunicación.
+            </p>
+        </div>
+
+        <div class="contacts-actions">
+            <a asp-controller="Contactos" asp-action="Importar" class="btn btn-soft">
+                <i class="bi bi-upload"></i> Importar CSV
+            </a>
+            <a asp-controller="Contactos" asp-action="Create" class="btn btn-primary text-white">
+                <i class="bi bi-plus-lg"></i> Nuevo contacto
+            </a>
+        </div>
+    </header>
+
+    <section class="contact-stats">
+        <article class="contact-stat">
+            <div class="stat-top">
+                <span class="stat-label">Contactos encontrados</span>
+                <span class="stat-icon"><i class="bi bi-people"></i></span>
+            </div>
+            <div class="stat-value">@total.ToString("N0")</div>
+            <div class="stat-foot">Registros de la búsqueda actual</div>
+        </article>
+
+        <article class="contact-stat">
+            <div class="stat-top">
+                <span class="stat-label">Contactos activos</span>
+                <span class="stat-icon green"><i class="bi bi-check2-circle"></i></span>
+            </div>
+            <div class="stat-value">@activos.ToString("N0")</div>
+            <div class="stat-foot">Contactos habilitados</div>
+        </article>
+
+        <article class="contact-stat">
+            <div class="stat-top">
+                <span class="stat-label">Autorizados</span>
+                <span class="stat-icon violet"><i class="bi bi-envelope"></i></span>
+            </div>
+            <div class="stat-value">@autorizados.ToString("N0")</div>
+            <div class="stat-foot">Aceptan comunicaciones</div>
+        </article>
+
+        <article class="contact-stat">
+            <div class="stat-top">
+                <span class="stat-label">Sin autorización</span>
+                <span class="stat-icon amber"><i class="bi bi-exclamation-circle"></i></span>
+            </div>
+            <div class="stat-value">@pendientes.ToString("N0")</div>
+            <div class="stat-foot">No autorizados para campañas</div>
+        </article>
+    </section>
+
+    <section class="contacts-card">
+        <div class="contacts-card-header">
+            <div>
+                <h2 class="contacts-card-title">Filtros de búsqueda</h2>
+                <p class="contacts-card-desc">Encuentra contactos por nombre, teléfono, correo, estado o segmento.</p>
+            </div>
+        </div>
+
+        <div class="filter-body">
+            <form asp-controller="Contactos" asp-action="Index" method="get">
+                <div class="filter-grid">
+                    <div>
+                        <label class="form-label" for="buscar">Buscar contacto</label>
+                        <input class="form-control" id="buscar" name="buscar" value="@buscar"
+                               placeholder="Nombre, teléfono, correo o empresa..." />
+                    </div>
+
+                    <div>
+                        <label class="form-label" for="estado">Estado</label>
+                        <select class="form-select" id="estado" name="estado">
+                            <option value="">Todos los estados</option>
+                            <option value="Activo" selected="@(estado == "Activo")">Activo</option>
+                            <option value="Inactivo" selected="@(estado == "Inactivo")">Inactivo</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label" for="tipo">Tipo</label>
+                        <select class="form-select" id="tipo" name="tipo">
+                            <option value="">Todos</option>
+                            <option value="Interesado" selected="@(tipo == "Interesado")">Interesado</option>
+                            <option value="Cliente" selected="@(tipo == "Cliente")">Cliente</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="segmento">Segmento</label>
+                        <select class="form-select" id="segmento" name="segmento">
+                            <option value="">Todos los segmentos</option>
+                            @foreach (var s in contactos.Select(c => c.Segmento)
+                                                        .Where(s => !string.IsNullOrWhiteSpace(s))
+                                                        .Distinct()
+                                                        .OrderBy(s => s))
+                            {
+                                <option value="@s" selected="@(segmento == s)">@s</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="form-label" for="comunicacion">Comunicación</label>
+                        <select class="form-select" id="comunicacion" name="comunicacion">
+                            <option value="">Todos</option>
+                            <option value="Si" selected="@(comunicacion == "Si")">Autorizados</option>
+                            <option value="No" selected="@(comunicacion == "No")">No autorizados</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-buttons">
+                        <button type="submit" class="btn btn-primary text-white" title="Buscar">
+                            Buscar
+                        </button>
+                        <a asp-controller="Contactos" asp-action="Index" class="btn btn-soft">
+                            Limpiar
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="contacts-card">
+        <div class="contacts-card-header">
+            <div>
+                <h2 class="contacts-card-title">Base de contactos</h2>
+                <p class="contacts-card-desc">Información centralizada de tus clientes y prospectos.</p>
+            </div>
+            <span class="count-pill">@total registros</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="contacts-table">
+                <thead>
+                    <tr>
+                        <th>Contacto</th>
+                        <th>Teléfono</th>
+                        <th>Correo electrónico</th>
+                        <th>Empresa</th>
+                        <th>Segmento</th>
+                        <th>Estado</th>
+                        <th>Tipo</th>
+                        <th>Comunicación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (contactos.Any())
+                    {
+                        @foreach (var c in contactos)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="contact-person">
+                                        <div class="contact-avatar">
+                                            @(string.IsNullOrWhiteSpace(Iniciales(c.Nombre, c.Apellido))
+                                                                                ? "CL" : Iniciales(c.Nombre, c.Apellido))
+                                </div>
+                                <div>
+                                    <div class="contact-name">@c.Nombre @c.Apellido</div>
+                                    <div class="contact-meta">
+                                        Registrado: @(c.FechaRegistro == default
+                                                                                ? "—" : c.FechaRegistro.ToString("dd/MM/yyyy"))
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="contact-secondary">
+                            @(string.IsNullOrWhiteSpace(c.Telefono) ? "—" : c.Telefono)
+                        </td>
+                        <td class="contact-email">
+                            @(string.IsNullOrWhiteSpace(c.Email) ? "—" : c.Email)
+                        </td>
+                        <td class="contact-secondary">
+                            @(string.IsNullOrWhiteSpace(c.Empresa) ? "—" : c.Empresa)
+                        </td>
+                        <td>
+                            <span class="segment-pill">
+                                @(string.IsNullOrWhiteSpace(c.Segmento) ? "Sin segmento" : c.Segmento)
+                            </span>
+                        </td>
+                        <td>
+                            @if (c.Estado == "Activo")
+                                    {
+                                        <span class="status-pill status-active">● Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-pill status-inactive">● Inactivo</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (c.Tipo == "Cliente")
+                                    {
+                                        <span class="status-pill status-yes">Cliente</span>
+                                    }
+                                    else if (!string.IsNullOrWhiteSpace(c.Tipo))
+                                    {
+                                        <span class="segment-pill">@c.Tipo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="contact-secondary">—</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (c.AceptaComunicaciones)
+                                    {
+                                        <span class="status-pill status-yes"><i class="bi bi-check2"></i> Autorizado</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-pill status-no"><i class="bi bi-x-lg"></i> No autorizado</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="contact-actions">
+                                        <a asp-controller="Contactos" asp-action="Details" asp-route-id="@c.Id"
+                                           class="icon-action" title="Ver detalles" aria-label="Ver detalles"><i class="bi bi-eye"></i></a>
+
+                                        <a asp-controller="Contactos" asp-action="Edit" asp-route-id="@c.Id"
+                                           class="icon-action edit" title="Editar contacto" aria-label="Editar"><i class="bi bi-pencil"></i></a>
+
+                                        @if (c.Tipo != "Cliente")
+                                        {
+                                            <form asp-controller="Contactos" asp-action="MarcarCliente"
+                                                  asp-route-id="@c.Id" method="post" class="d-inline"
+                                                  onsubmit="return confirm('¿Confirmas que este contacto ya es cliente?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="icon-action authorize"
+                                                        title="Marcar como cliente" aria-label="Marcar como cliente">
+                                                    <i class="bi bi-person-check" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        <form asp-controller="Contactos" asp-action="CambiarEstado"
+                                              asp-route-id="@c.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('¿Deseas cambiar el estado de este contacto?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="icon-action toggle"
+                                                    title="Activar o desactivar" aria-label="Cambiar estado">
+                                                <i class="bi bi-power"></i>                                            </button>
+                                        </form>
+
+                                        <form asp-controller="Contactos" asp-action="CambiarComunicacion"
+                                              asp-route-id="@c.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('¿Deseas cambiar la autorización de comunicación?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="icon-action authorize"
+                                                    title="Cambiar autorización" aria-label="Cambiar autorización">
+                                                <i class="bi @(c.AceptaComunicaciones ? "bi-check2" : "bi-plus-lg")"></i>
+                                            </button>
+                                        </form>
+
+                                        <a asp-controller="Contactos" asp-action="Delete" asp-route-id="@c.Id"
+                                           class="icon-action delete" title="Eliminar contacto" aria-label="Eliminar"><i class="bi bi-trash3"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="empty-state">
+                                <div class="empty-icon"><i class="bi bi-people"></i></div>
+                                <div class="empty-title">No se encontraron contactos</div>
+                                <div class="empty-desc">Prueba con otros filtros o registra un nuevo contacto.</div>
+                                <a asp-controller="Contactos" asp-action="Create" class="btn btn-primary text-white">
+                                    + Registrar contacto
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="contacts-footer">
+            <span>Mostrando @total contacto(s) de la consulta actual</span>
+            <span>CRM7Canales · Gestión de clientes</span>
+        </div>
+    </section>
+</div>

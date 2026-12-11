@@ -1,0 +1,971 @@
+﻿@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Dashboard";
+
+    var campanasChart =
+        JsonSerializer.Serialize(ViewBag.CampanasChart);
+
+    var mensajesChart =
+        JsonSerializer.Serialize(ViewBag.MensajesChart);
+}
+
+
+<div class="dashboard-header">
+
+    <div class="dashboard-title">
+        Dashboard
+    </div>
+
+    <div class="dashboard-subtitle">
+        Resumen general de gestión comercial y comunicaciones.
+    </div>
+
+</div>
+
+
+<!-- ==========================================
+     INDICADORES PRINCIPALES
+     ========================================== -->
+
+<div class="row g-4 mb-4">
+
+
+    <!-- CONTACTOS -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="kpi-card">
+
+            <div class="kpi-top">
+
+                <div class="kpi-label">
+                    Contactos
+                </div>
+
+                <div class="kpi-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+
+            </div>
+
+            <div class="kpi-value">
+                @ViewBag.Contactos
+            </div>
+
+            <div class="kpi-description">
+
+                @ViewBag.ContactosActivos activos registrados
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- AUTORIZADOS -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="kpi-card">
+
+            <div class="kpi-top">
+
+                <div class="kpi-label">
+                    Contactos autorizados
+                </div>
+
+                <div class="kpi-icon">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+
+            </div>
+
+            <div class="kpi-value">
+                @ViewBag.ContactosAutorizados
+            </div>
+
+            <div class="kpi-description">
+                Con consentimiento de comunicación
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CAMPAÑAS -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="kpi-card">
+
+            <div class="kpi-top">
+
+                <div class="kpi-label">
+                    Campañas
+                </div>
+
+                <div class="kpi-icon">
+                    <i class="bi bi-megaphone"></i>
+                </div>
+
+            </div>
+
+            <div class="kpi-value">
+                @ViewBag.Campanas
+            </div>
+
+            <div class="kpi-description">
+                Total de campañas registradas
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MENSAJES -->
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="kpi-card">
+
+            <div class="kpi-top">
+
+                <div class="kpi-label">
+                    Mensajes
+                </div>
+
+                <div class="kpi-icon">
+                    <i class="bi bi-chat-left-text"></i>
+                </div>
+
+            </div>
+
+            <div class="kpi-value">
+                @ViewBag.Mensajes
+            </div>
+
+            <div class="kpi-description">
+                @ViewBag.MensajesEnviados enviados
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ==========================================
+     GRÁFICOS
+     ========================================== -->
+
+<div class="row g-4 mb-4">
+
+
+    <!-- GRÁFICO CAMPAÑAS -->
+
+    <div class="col-xl-7">
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <div class="panel-title">
+                        Estado de campañas
+                    </div>
+
+                    <div class="panel-subtitle">
+                        Distribución actual de campañas
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="panel-body">
+
+                <div style="height:300px;">
+
+                    <canvas id="campanasChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MENSAJES -->
+
+    <div class="col-xl-5">
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <div class="panel-title">
+                        Estado de mensajes
+                    </div>
+
+                    <div class="panel-subtitle">
+                        Situación de los mensajes generados
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="panel-body">
+
+                <div style="height:300px;">
+
+                    <canvas id="mensajesChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ==========================================
+     RESUMEN OPERATIVO
+     ========================================== -->
+
+<div class="row g-4 mb-4">
+
+
+    <!-- CAMPAÑAS -->
+
+    <div class="col-xl-6">
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <div class="panel-title">
+                        Resumen de campañas
+                    </div>
+
+                    <div class="panel-subtitle">
+                        Estado operativo actual
+                    </div>
+
+                </div>
+
+                <a asp-controller="Campanas"
+                   asp-action="Index"
+                   class="btn btn-sm btn-outline-primary">
+
+                    Ver campañas
+
+                </a>
+
+            </div>
+
+
+            <div class="panel-body">
+
+
+                <div class="row g-3">
+
+
+                    <div class="col-6">
+
+                        <div class="border rounded p-3">
+
+                            <div class="text-muted small">
+                                Borradores
+                            </div>
+
+                            <div class="fs-4 fw-bold">
+                                @ViewBag.CampanasBorrador
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-6">
+
+                        <div class="border rounded p-3">
+
+                            <div class="text-muted small">
+                                Programadas
+                            </div>
+
+                            <div class="fs-4 fw-bold">
+                                @ViewBag.CampanasProgramadas
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-6">
+
+                        <div class="border rounded p-3">
+
+                            <div class="text-muted small">
+                                Preparadas
+                            </div>
+
+                            <div class="fs-4 fw-bold">
+                                @ViewBag.CampanasPreparadas
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-6">
+
+                        <div class="border rounded p-3">
+
+                            <div class="text-muted small">
+                                Enviadas
+                            </div>
+
+                            <div class="fs-4 fw-bold">
+                                @ViewBag.CampanasEnviadas
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MENSAJES -->
+
+    <div class="col-xl-6">
+
+        <div class="dashboard-panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <div class="panel-title">
+                        Resumen de mensajes
+                    </div>
+
+                    <div class="panel-subtitle">
+                        Seguimiento de comunicaciones
+                    </div>
+
+                </div>
+
+                <a asp-controller="MensajeEnviados"
+                   asp-action="Index"
+                   class="btn btn-sm btn-outline-primary">
+
+                    Ver mensajes
+
+                </a>
+
+            </div>
+
+
+            <div class="panel-body">
+
+
+                <div class="row g-3">
+
+
+                    <div class="col-4">
+
+                        <div class="border rounded p-3">
+
+                            <div class="text-muted small">
+                                Pendientes
+                            </div>
+
+                            <div class="fs-4 fw-bold">
+                                @ViewBag.MensajesPendientes
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-4">
+
+                        <div class="border rounded p-3">
+
+                            <div class="text-muted small">
+                                Enviados
+                            </div>
+
+                            <div class="fs-4 fw-bold">
+                                @ViewBag.MensajesEnviados
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-4">
+
+                        <div class="border rounded p-3">
+
+                            <div class="text-muted small">
+                                Errores
+                            </div>
+
+                            <div class="fs-4 fw-bold">
+                                @ViewBag.MensajesError
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ==========================================
+     ACCIONES RÁPIDAS
+     ========================================== -->
+
+<div class="dashboard-panel mb-4">
+
+    <div class="panel-header">
+
+        <div>
+
+            <div class="panel-title">
+                Acciones rápidas
+            </div>
+
+            <div class="panel-subtitle">
+                Accesos frecuentes del sistema
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="panel-body">
+
+        <div class="row g-3">
+
+
+            <div class="col-xl-3 col-md-6">
+
+                <a asp-controller="Contactos"
+                   asp-action="Create"
+                   class="quick-action">
+
+                    <div class="quick-action-icon">
+
+                        <i class="bi bi-person-plus"></i>
+
+                    </div>
+
+                    <div>
+
+                        <div class="quick-action-title">
+                            Nuevo contacto
+                        </div>
+
+                        <div class="quick-action-description">
+                            Registrar contacto
+                        </div>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+            <div class="col-xl-3 col-md-6">
+
+                <a asp-controller="Campanas"
+                   asp-action="Create"
+                   class="quick-action">
+
+                    <div class="quick-action-icon">
+
+                        <i class="bi bi-megaphone"></i>
+
+                    </div>
+
+                    <div>
+
+                        <div class="quick-action-title">
+                            Nueva campaña
+                        </div>
+
+                        <div class="quick-action-description">
+                            Crear comunicación
+                        </div>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+            <div class="col-xl-3 col-md-6">
+
+                <a asp-controller="Automatizaciones"
+                   asp-action="Create"
+                   class="quick-action">
+
+                    <div class="quick-action-icon">
+
+                        <i class="bi bi-diagram-3"></i>
+
+                    </div>
+
+                    <div>
+
+                        <div class="quick-action-title">
+                            Nueva automatización
+                        </div>
+
+                        <div class="quick-action-description">
+                            Crear regla automática
+                        </div>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+            <div class="col-xl-3 col-md-6">
+
+                <a asp-controller="PlantillaMensajes"
+                   asp-action="Create"
+                   class="quick-action">
+
+                    <div class="quick-action-icon">
+
+                        <i class="bi bi-file-earmark-plus"></i>
+
+                    </div>
+
+                    <div>
+
+                        <div class="quick-action-title">
+                            Nueva plantilla
+                        </div>
+
+                        <div class="quick-action-description">
+                            Crear mensaje reutilizable
+                        </div>
+
+                    </div>
+
+                </a>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- ==========================================
+     ACTIVIDAD RECIENTE
+     ========================================== -->
+
+<div class="dashboard-panel">
+
+    <div class="panel-header">
+
+        <div>
+
+            <div class="panel-title">
+                Campañas recientes
+            </div>
+
+            <div class="panel-subtitle">
+                Últimas campañas registradas en el sistema
+            </div>
+
+        </div>
+
+        <a asp-controller="Campanas"
+           asp-action="Index"
+           class="btn btn-sm btn-outline-primary">
+
+            Ver todas
+
+        </a>
+
+    </div>
+
+
+    <div class="panel-body p-0">
+
+        <div class="table-responsive">
+
+            <table class="table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Campaña
+                        </th>
+
+                        <th>
+                            Canal
+                        </th>
+
+                        <th>
+                            Segmento
+                        </th>
+
+                        <th>
+                            Estado
+                        </th>
+
+                        <th>
+                            Fecha
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    @if (ViewBag.UltimasCampanas.Count == 0)
+                    {
+                        <tr>
+
+                            <td colspan="5"
+                                class="text-center text-muted py-4">
+
+                                No existen campañas registradas.
+
+                            </td>
+
+                        </tr>
+                    }
+                    else
+                    {
+
+                        foreach (var campana in ViewBag.UltimasCampanas)
+                        {
+                            <tr>
+
+                                <td>
+
+                                    <strong>
+                                        @campana.Nombre
+                                    </strong>
+
+                                </td>
+
+
+                                <td>
+                                    @campana.Canal
+                                </td>
+
+
+                                <td>
+
+                                    @(string.IsNullOrWhiteSpace(
+                                                                campana.Segmento)
+                                                                ? "Todos"
+                                                                : campana.Segmento)
+
+                        </td>
+
+
+                                <td>
+
+                            @if (campana.Estado == "Enviada")
+                                    {
+                                        <span class="badge bg-success">
+                                            Enviada
+                                        </span>
+                                    }
+                                    else if (campana.Estado == "Preparada")
+                                    {
+                                        <span class="badge bg-primary">
+                                            Preparada
+                                        </span>
+                                    }
+                                    else if (campana.Estado == "Programada")
+                                    {
+                                        <span class="badge bg-info text-dark">
+                                            Programada
+                                        </span>
+                                    }
+                                    else if (campana.Estado == "Cancelada")
+                                    {
+                                        <span class="badge bg-danger">
+                                            Cancelada
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            @campana.Estado
+                                        </span>
+                                    }
+
+                                </td>
+
+
+                                <td>
+
+                                    @campana.FechaCreacion.ToString(
+                                    "dd/MM/yyyy HH:mm")
+
+                        </td>
+
+                    </tr>
+                                        }
+
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+@section Scripts {
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            Chart.defaults.font.family =
+                "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+            Chart.defaults.font.size = 12;
+            Chart.defaults.color = "#667085";
+
+            const campanasData = @Html.Raw(campanasChart);
+
+            const mensajesData = @Html.Raw(mensajesChart);
+
+
+            /*
+             * GRÁFICO DE CAMPAÑAS
+             */
+
+            const campanasCanvas =
+                document.getElementById("campanasChart");
+
+            if (campanasCanvas) {
+
+                new Chart(campanasCanvas, {
+
+                    type: "bar",
+
+                    data: {
+
+                        labels: [
+                            "Borrador",
+                            "Programada",
+                            "Preparada",
+                            "Enviada",
+                            "Cancelada"
+                        ],
+
+                        datasets: [
+
+                            {
+                                label: "Campañas",
+                                data: campanasData,
+                                backgroundColor: "#3478f6",
+                                hoverBackgroundColor: "#2563eb",
+                                borderWidth: 0,
+                                borderRadius: 6,
+                                maxBarThickness: 56
+                            }
+
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        plugins: {
+
+                            legend: {
+                                display: false
+                            }
+
+                        },
+
+                        scales: {
+
+                            x: {
+
+                                grid: {
+                                    display: false
+                                },
+
+                                border: {
+                                    color: "#e4e8ef"
+                                }
+
+                            },
+
+                            y: {
+
+                                beginAtZero: true,
+
+                                ticks: {
+                                    precision: 0
+                                },
+
+                                grid: {
+                                    color: "#eef1f6"
+                                },
+
+                                border: {
+                                    display: false
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                });
+
+            }
+
+
+            /*
+             * GRÁFICO DE MENSAJES
+             */
+
+            const mensajesCanvas =
+                document.getElementById("mensajesChart");
+
+            if (mensajesCanvas) {
+
+                new Chart(mensajesCanvas, {
+
+                    type: "doughnut",
+
+                    data: {
+
+                        labels: [
+                            "Pendientes",
+                            "Enviados",
+                            "Errores"
+                        ],
+
+                        datasets: [
+
+                            {
+                                data: mensajesData,
+                                backgroundColor: ["#f79009", "#12b76a", "#f04438"],
+                                borderColor: "#ffffff",
+                                borderWidth: 3,
+                                hoverOffset: 4
+                            }
+
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        cutout: "68%",
+
+                        plugins: {
+
+                            legend: {
+
+                                position: "bottom",
+
+                                labels: {
+
+                                    usePointStyle: true,
+
+                                    padding: 18
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                });
+
+            }
+
+        });
+
+    </script>
+
+}

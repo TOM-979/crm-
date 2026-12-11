@@ -1,0 +1,47 @@
+﻿@{
+    Layout = "_LayoutAuth";
+    ViewData["Title"] = "Acceso denegado";
+}
+
+<div class="auth-page">
+
+    <section class="auth-brand">
+
+        <div class="auth-brand-top">
+            <div class="auth-brand-mark" aria-hidden="true">7<span>C</span></div>
+            <div>
+                <div class="auth-brand-name">CRM7Canales</div>
+                <div class="auth-brand-sub">Gestión comercial</div>
+            </div>
+        </div>
+
+        <p class="auth-brand-foot">
+            © @DateTime.Now.Year 7CANALES MARKETING DIGITAL S.R.L.
+        </p>
+
+    </section>
+
+    <main class="auth-form-wrap">
+
+        <div class="auth-card">
+
+            <div class="auth-denied-icon" aria-hidden="true">
+                <i class="bi bi-shield-lock"></i>
+            </div>
+
+            <header class="auth-card-head">
+                <h1>Acceso denegado</h1>
+                <p>No tienes permisos para acceder a esta sección.</p>
+            </header>
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="auth-submit">
+                Volver al inicio
+            </a>
+
+        </div>
+
+    </main>
+
+</div>

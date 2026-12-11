@@ -1,0 +1,142 @@
+﻿@model CRM7Canales.Models.Automatizacion
+
+@{
+    ViewData["Title"] = "Nueva automatización";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h1><i class="bi bi-diagram-3"></i> Nueva automatización</h1>
+        <p class="text-muted">
+            Configura una regla automática para ejecutar acciones dentro del CRM.
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <form asp-action="Create" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Nombre" class="form-label">
+                        Nombre de la automatización
+                    </label>
+
+                    <input asp-for="Nombre"
+                           class="form-control"
+                           placeholder="Ejemplo: Bienvenida nuevo contacto" />
+
+                    <span asp-validation-for="Nombre"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Disparador" class="form-label">
+                        Disparador
+                    </label>
+
+                    <select asp-for="Disparador" class="form-select">
+                        <option value="Nuevo contacto">
+                            Nuevo contacto
+                        </option>
+
+                        <option value="Contacto entra en segmento">
+                            Contacto entra en segmento
+                        </option>
+
+                        <option value="Nueva campaña">
+                            Nueva campaña
+                        </option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Condicion" class="form-label">
+                        Condición
+                    </label>
+
+                    <input asp-for="Condicion"
+                           class="form-control"
+                           placeholder="Ejemplo: Segmento = Prospecto" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Accion" class="form-label">
+                        Acción
+                    </label>
+
+                    <select asp-for="Accion" class="form-select">
+                        <option value="Enviar mensaje">
+                            Enviar mensaje
+                        </option>
+
+                        <option value="Agregar segmento">
+                            Agregar segmento
+                        </option>
+
+                        <option value="Crear seguimiento">
+                            Crear seguimiento
+                        </option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Canal" class="form-label">
+                        Canal
+                    </label>
+
+                    <select asp-for="Canal" class="form-select">
+                        <option value="WhatsApp">WhatsApp</option>
+                        <option value="Email">Email</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Mensaje" class="form-label">
+                        Mensaje
+                    </label>
+
+                    <textarea asp-for="Mensaje"
+                              class="form-control"
+                              rows="5"
+                              placeholder="Hola {{Nombre}}, gracias por registrarte..."></textarea>
+                </div>
+
+                <div class="form-check mb-4">
+                    <input asp-for="Activa"
+                           class="form-check-input" />
+
+                    <label asp-for="Activa"
+                           class="form-check-label">
+                        Automatización activa
+                    </label>
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    <i class="bi bi-check2-circle"></i> Guardar automatización
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancelar
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

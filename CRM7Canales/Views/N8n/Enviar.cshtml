@@ -1,0 +1,587 @@
+﻿@{
+    ViewData["Title"] = "Centro de mensajería";
+}
+
+<style>
+    .wa-page {
+        max-width: 1120px;
+        margin: auto;
+        color: #172033;
+    }
+
+    .wa-card {
+        background: #fff;
+        border: 1px solid #e5eaf1;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 12px 36px rgba(24,39,75,.08);
+    }
+
+    .wa-header {
+        padding: 25px 28px;
+        color: white;
+        background: linear-gradient(120deg,#10243e,#17624f);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .wa-logo {
+        width: 52px;
+        height: 52px;
+        border-radius: 15px;
+        background: #ffffff20;
+        display: grid;
+        place-items: center;
+        font-size: 27px;
+    }
+
+    .wa-header h3 {
+        margin: 0 0 5px;
+        font-weight: 750;
+    }
+
+    .wa-header small {
+        color: #d7eee8;
+    }
+
+    .wa-body {
+        padding: 28px;
+    }
+
+    .wa-label {
+        display: block;
+        font-weight: 700;
+        font-size: 14px;
+        margin-bottom: 9px;
+    }
+
+    .wa-input {
+        display: block;
+        width: 100%;
+        border: 1px solid #dce4ed;
+        border-radius: 11px;
+        padding: 13px 15px;
+        background: #fff;
+        color: #172033;
+    }
+
+        .wa-input:focus {
+            outline: none;
+            border-color: #138b70;
+            box-shadow: 0 0 0 3px #138b701c;
+        }
+
+    .wa-hint {
+        font-size: 12px;
+        color: #78879b;
+        margin-top: 7px;
+    }
+
+    .wa-upload {
+        border: 2px dashed #cbd8e5;
+        border-radius: 14px;
+        background: #f8fafc;
+        min-height: 130px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 20px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .wa-upload:hover {
+            border-color: #159477;
+            background: #f0faf6;
+        }
+
+        .wa-upload i {
+            font-size: 30px;
+            color: #138b70;
+            margin-bottom: 8px;
+        }
+
+        .wa-upload strong {
+            color: #25354a;
+        }
+
+        .wa-upload span {
+            color: #77869a;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+    .wa-preview {
+        display: none;
+        border: 1px solid #e1e7ef;
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 14px;
+        margin-top: 12px;
+        overflow-wrap: anywhere;
+    }
+
+        .wa-preview img, .wa-preview video, .wa-preview audio {
+            display: block;
+            width: 100%;
+            max-height: 300px;
+            margin-bottom: 12px;
+        }
+
+    .wa-remove {
+        border: 0;
+        border-radius: 8px;
+        padding: 7px 11px;
+        margin-top: 10px;
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .wa-record {
+        border: 1px solid #dce4ed;
+        background: #fff;
+        color: #334155;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-weight: 600;
+    }
+
+        .wa-record.recording {
+            color: #b91c1c;
+            background: #fff1f2;
+            border-color: #fecdd3;
+        }
+
+    .wa-send {
+        width: 100%;
+        border: 0;
+        border-radius: 11px;
+        padding: 15px;
+        color: white;
+        font-weight: 750;
+        background: linear-gradient(110deg,#087e66,#10a37f);
+    }
+
+        .wa-send:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+    .wa-side {
+        background: white;
+        border: 1px solid #e5eaf1;
+        border-radius: 16px;
+        padding: 22px;
+        margin-bottom: 18px;
+        box-shadow: 0 7px 25px #1b27410a;
+    }
+
+        .wa-side h6 {
+            font-weight: 750;
+            margin-bottom: 14px;
+        }
+
+        .wa-side p {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+    .wa-status {
+        display: none;
+        border-radius: 10px;
+        padding: 13px 15px;
+        margin-top: 16px;
+        overflow-wrap: anywhere;
+    }
+
+    @@media(max-width:767px) {
+        .wa-body {
+            padding: 18px;
+        }
+
+        .wa-header {
+            padding: 20px;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4 wa-page">
+    <div class="mb-4">
+        <h2 class="fw-bold">Centro de mensajería</h2>
+        <p class="text-secondary mb-0">
+            Envía mensajes y archivos desde CRM 7 Canales Marketing Digital.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section class="wa-card">
+                <header class="wa-header">
+                    <div class="wa-logo"><i class="bi bi-whatsapp"></i></div>
+                    <div>
+                        <h3>Nuevo mensaje</h3>
+                        <small>Mensajería integrada con WhatsApp y n8n</small>
+                    </div>
+                </header>
+
+                <div class="wa-body">
+                    <form id="formWhatsApp" enctype="multipart/form-data">
+                        <div class="mb-4">
+                            <label class="wa-label" for="telefono">
+                                Número del destinatario
+                            </label>
+                            <input class="wa-input" type="tel"
+                                   id="telefono" name="telefono"
+                                   placeholder="51938211743"
+                                   autocomplete="tel" required />
+                            <div class="wa-hint">
+                                Incluye el código del país, sin el signo +.
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="wa-label" for="mensaje">Mensaje</label>
+                            <textarea class="wa-input" id="mensaje"
+                                      name="mensaje" rows="5"
+                                      maxlength="4000"
+                                      placeholder="Escribe tu mensaje..."></textarea>
+                            <div class="d-flex justify-content-between wa-hint">
+                                <span>Personaliza tu comunicación.</span>
+                                <span id="contador">0 / 4000</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="wa-label">Fotos y videos</label>
+                            <label for="archivoMedia" class="wa-upload">
+                                <i class="bi bi-images"></i>
+                                <strong>Seleccionar imagen o video</strong>
+                                <span>JPG, PNG, WEBP o MP4 · Máximo 10 MB</span>
+                            </label>
+                            <input hidden type="file" id="archivoMedia"
+                                   accept=".jpg,.jpeg,.png,.webp,.mp4,image/jpeg,image/png,image/webp,video/mp4" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="wa-label">Documentos</label>
+                            <label for="archivoDocumento" class="wa-upload">
+                                <i class="bi bi-file-earmark-pdf"></i>
+                                <strong>Seleccionar PDF, Word o Excel</strong>
+                                <span>PDF, DOC, DOCX, XLS, XLSX o TXT · Máximo 10 MB</span>
+                            </label>
+                            <input hidden type="file" id="archivoDocumento"
+                                   accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,application/pdf" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="wa-label">Audio o nota de voz</label>
+                            <label for="archivoAudio" class="wa-upload">
+                                <i class="bi bi-mic"></i>
+                                <strong>Seleccionar archivo de audio</strong>
+                                <span>MP3, M4A, AAC, OGG, WAV, AMR o 3GP</span>
+                            </label>
+                            <input hidden type="file" id="archivoAudio"
+                                   accept=".mp3,.m4a,.aac,.ogg,.wav,.amr,.3gp,audio/*" />
+
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <button type="button" id="btnGrabar" class="wa-record">
+                                    <i class="bi bi-mic-fill me-1"></i> Grabar audio
+                                </button>
+                                <button type="button" id="btnDetener"
+                                        class="wa-record" disabled>
+                                    <i class="bi bi-stop-fill me-1"></i> Detener
+                                </button>
+                            </div>
+                            <div class="wa-hint" id="estadoGrabacion">
+                                La grabación requiere permiso para usar el micrófono.
+                            </div>
+                        </div>
+
+                        <div id="vistaPrevia" class="wa-preview">
+                            <div id="contenidoPrevia"></div>
+                            <div id="nombreArchivo" class="fw-semibold small"></div>
+                            <button type="button" id="quitarArchivo" class="wa-remove">
+                                <i class="bi bi-trash me-1"></i> Quitar adjunto
+                            </button>
+                        </div>
+
+                        <div class="wa-hint mb-4">
+                            Se permite un archivo por mensaje. El envío final depende
+                            de los formatos admitidos por WhatsApp y de la configuración de n8n.
+                        </div>
+
+                        <button type="submit" id="btnEnviar" class="wa-send">
+                            <i class="bi bi-send-fill me-2"></i> Enviar por WhatsApp
+                        </button>
+
+                        <div id="resultado" class="wa-status" role="status"
+                             aria-live="polite"></div>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-4">
+            <section class="wa-side">
+                <h6><i class="bi bi-shield-check text-success me-2"></i>Envío seguro</h6>
+                <p>Verifica el número y asegúrate de que el contacto haya aceptado recibir comunicaciones.</p>
+                <p class="mb-0">Respeta las políticas de WhatsApp y utiliza plantillas aprobadas cuando sean necesarias.</p>
+            </section>
+
+            <section class="wa-side">
+                <h6><i class="bi bi-info-circle text-primary me-2"></i>Importante</h6>
+                <p>La confirmación del CRM indica que n8n aceptó la solicitud, no que WhatsApp entregó el mensaje.</p>
+                <p class="mb-0">Los audios grabados desde el navegador pueden requerir conversión de formato antes de enviarse como nota de voz.</p>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const form = document.getElementById("formWhatsApp");
+        const telefono = document.getElementById("telefono");
+        const mensaje = document.getElementById("mensaje");
+        const resultado = document.getElementById("resultado");
+        const boton = document.getElementById("btnEnviar");
+        const vista = document.getElementById("vistaPrevia");
+        const contenido = document.getElementById("contenidoPrevia");
+        const nombre = document.getElementById("nombreArchivo");
+        const contador = document.getElementById("contador");
+        const btnGrabar = document.getElementById("btnGrabar");
+        const btnDetener = document.getElementById("btnDetener");
+        const estadoGrabacion = document.getElementById("estadoGrabacion");
+
+        const selectores = [
+            document.getElementById("archivoMedia"),
+            document.getElementById("archivoDocumento"),
+            document.getElementById("archivoAudio")
+        ];
+
+        let archivoSeleccionado = null;
+        let urlPrevia = null;
+        let grabador = null;
+        let partesAudio = [];
+        let streamAudio = null;
+
+        function estado(tipo, texto) {
+            resultado.style.display = "block";
+            resultado.className = "wa-status alert alert-" + tipo;
+            resultado.textContent = texto;
+        }
+
+        function limpiarVista() {
+            if (urlPrevia) URL.revokeObjectURL(urlPrevia);
+            urlPrevia = null;
+            contenido.replaceChildren();
+            nombre.textContent = "";
+            vista.style.display = "none";
+        }
+
+        function limpiarAdjunto() {
+            archivoSeleccionado = null;
+            selectores.forEach(s => s.value = "");
+            limpiarVista();
+        }
+
+        function mostrarArchivo(file) {
+            if (!file) return;
+
+            if (file.size > 10 * 1024 * 1024) {
+                limpiarAdjunto();
+                estado("danger", "El archivo supera el límite de 10 MB.");
+                return;
+            }
+
+            const ext = file.name.split(".").pop().toLowerCase();
+            const permitidas = [
+                "jpg","jpeg","png","webp","mp4",
+                "pdf","doc","docx","xls","xlsx","txt",
+                "mp3","m4a","aac","ogg","wav","amr","3gp"
+            ];
+
+            if (!permitidas.includes(ext)) {
+                limpiarAdjunto();
+                estado("danger", "El formato del archivo no está permitido.");
+                return;
+            }
+
+            archivoSeleccionado = file;
+            selectores.forEach(s => {
+                if (s.files.length && s.files[0] !== file) s.value = "";
+            });
+
+            limpiarVista();
+            urlPrevia = URL.createObjectURL(file);
+
+            let elemento = null;
+
+            if (file.type.startsWith("image/")) {
+                elemento = document.createElement("img");
+                elemento.src = urlPrevia;
+                elemento.alt = "Vista previa";
+            } else if (file.type.startsWith("video/")) {
+                elemento = document.createElement("video");
+                elemento.src = urlPrevia;
+                elemento.controls = true;
+            } else if (file.type.startsWith("audio/")) {
+                elemento = document.createElement("audio");
+                elemento.src = urlPrevia;
+                elemento.controls = true;
+            }
+
+            if (elemento) contenido.appendChild(elemento);
+
+            nombre.textContent =
+                file.name + " · " + (file.size / 1024 / 1024).toFixed(2) + " MB";
+
+            vista.style.display = "block";
+            resultado.style.display = "none";
+        }
+
+        selectores.forEach(selector => {
+            selector.addEventListener("change", () => {
+                const file = selector.files[0];
+                if (file) mostrarArchivo(file);
+            });
+        });
+
+        document.getElementById("quitarArchivo").addEventListener("click", limpiarAdjunto);
+
+        mensaje.addEventListener("input", () => {
+            contador.textContent = mensaje.value.length + " / 4000";
+        });
+
+        btnGrabar.addEventListener("click", async () => {
+            try {
+                if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+                    estado("danger", "Tu navegador no permite grabar audio en esta página.");
+                    return;
+                }
+
+                streamAudio = await navigator.mediaDevices.getUserMedia({ audio: true });
+                partesAudio = [];
+
+                let opciones = {};
+                if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
+                    opciones.mimeType = "audio/webm;codecs=opus";
+                }
+
+                grabador = new MediaRecorder(streamAudio, opciones);
+
+                grabador.ondataavailable = e => {
+                    if (e.data.size > 0) partesAudio.push(e.data);
+                };
+
+                grabador.onstop = () => {
+                    const blob = new Blob(partesAudio, {
+                        type: grabador.mimeType || "audio/webm"
+                    });
+
+                    const extension = blob.type.includes("ogg") ? "ogg" : "webm";
+
+                    archivoSeleccionado = new File(
+                        [blob],
+                        "nota-de-voz." + extension,
+                        { type: blob.type }
+                    );
+
+                    selectores.forEach(s => s.value = "");
+                    limpiarVista();
+                    urlPrevia = URL.createObjectURL(archivoSeleccionado);
+
+                    const audio = document.createElement("audio");
+                    audio.src = urlPrevia;
+                    audio.controls = true;
+                    contenido.appendChild(audio);
+
+                    nombre.textContent = archivoSeleccionado.name +
+                        " · " + (blob.size / 1024).toFixed(0) + " KB";
+
+                    vista.style.display = "block";
+                    estadoGrabacion.textContent = "Grabación lista para adjuntar.";
+
+                    streamAudio?.getTracks().forEach(track => track.stop());
+                    streamAudio = null;
+                };
+
+                grabador.start();
+                btnGrabar.disabled = true;
+                btnDetener.disabled = false;
+                btnGrabar.classList.add("recording");
+                estadoGrabacion.textContent = "Grabando audio...";
+            } catch (error) {
+                estado("danger", "No se pudo acceder al micrófono. Revisa los permisos del navegador.");
+            }
+        });
+
+        btnDetener.addEventListener("click", () => {
+            if (grabador && grabador.state !== "inactive") grabador.stop();
+            btnGrabar.disabled = false;
+            btnDetener.disabled = true;
+            btnGrabar.classList.remove("recording");
+        });
+
+        form.addEventListener("submit", async e => {
+            e.preventDefault();
+
+            const numero = telefono.value.trim();
+            const texto = mensaje.value.trim();
+
+            if (!/^\d{8,15}$/.test(numero)) {
+                estado("danger", "Ingresa el teléfono con código de país, solo números.");
+                return;
+            }
+
+            if (!texto && !archivoSeleccionado) {
+                estado("danger", "Escribe un mensaje o adjunta un archivo.");
+                return;
+            }
+
+            const datos = new FormData();
+            datos.append("telefono", numero);
+            datos.append("mensaje", texto);
+
+            if (archivoSeleccionado) {
+                datos.append("archivo", archivoSeleccionado, archivoSeleccionado.name);
+            }
+
+            boton.disabled = true;
+            boton.textContent = "Procesando solicitud...";
+            estado("info", "Enviando solicitud a n8n...");
+
+            try {
+                const respuesta = await fetch("/api/n8n/enviar", {
+                    method: "POST",
+                    body: datos
+                });
+
+                const json = await respuesta.json().catch(() => ({}));
+
+                if (respuesta.status === 401) {
+                    throw new Error("Tu sesión venció. Recarga la página e inicia sesión de nuevo.");
+                }
+
+                if (!respuesta.ok) {
+                    throw new Error(json.error || "No se pudo procesar el envío.");
+                }
+
+                estado("success", json.mensaje ||
+                    "Solicitud recibida por n8n. Comprueba el estado en WhatsApp.");
+
+                mensaje.value = "";
+                contador.textContent = "0 / 4000";
+                limpiarAdjunto();
+            } catch (error) {
+                estado("danger", "Error: " + error.message);
+            } finally {
+                boton.disabled = false;
+                boton.innerHTML = '<i class="bi bi-send-fill me-2"></i> Enviar por WhatsApp';
+            }
+        });
+    })();
+</script>
